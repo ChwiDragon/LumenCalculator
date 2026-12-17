@@ -33,8 +33,11 @@
   델피          delphi
   키스          kiss
   울프          wolf
+  울프 2nd      wolf2   (2특성. 두상은 늘 wolf 두상, 반신 · 특성 그림이 없으면 wolf 그림을 씀)
   비올라        viola
   레브          rev
+  레브 2nd      rev2    (2특성. 두상은 늘 rev 두상, 반신 · 특성 그림이 없으면 rev 그림을 씀)
+  (2특성 그림이 1특성 그림과 바이트까지 같으면 앱 · 사이트 빌드에서 뺌: app/art_dupes.py. 이 폴더의 파일은 그대로)
   타오          tao
   리타          rita
   린            lin

@@ -18,6 +18,9 @@ from pathlib import Path
 
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import art_dupes  # noqa: E402  (같은 app/ 폴더)
+
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / 'site'
 TOP_FILES = ['lumencalc.html', 'index.html', 'manifest.webmanifest', 'sw.js', '.nojekyll', 'PRIVACY.md']
@@ -49,8 +52,9 @@ def wanted():
     """사이트에 들어갈 파일: {사이트 안 경로: 원본 경로 또는 bytes}"""
     out = {name: ROOT / name for name in TOP_FILES}
     out['README.md'] = SITE_README.encode('utf-8')
+    same = art_dupes.dupes(ROOT / 'assets' / 'characters')  # 1특성과 똑같은 2특성 그림은 뺌 (페이지가 1특성 그림을 씀)
     for f in sorted((ROOT / 'assets' / 'characters').iterdir()):
-        if f.suffix.lower() in ART_EXTS:
+        if f.suffix.lower() in ART_EXTS and f.name not in same:
             out[f'assets/characters/{f.name}'] = f
     for f in sorted((ROOT / 'assets' / 'fonts').glob('*.woff2')):
         out[f'assets/fonts/{f.name}'] = f

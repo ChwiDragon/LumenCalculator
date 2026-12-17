@@ -38,9 +38,12 @@ function Build-Apk([bool]$withArt, [string]$dest) {
   New-Item -ItemType Directory -Force "$app\www" | Out-Null
   Copy-Item "$root\lumencalc.html" "$app\www\index.html" -Force
   if ($withArt) {
-    robocopy "$root\assets" "$app\www\assets" /MIR /XD src /NFL /NDL /NJH /NJS /NP | Out-Null
+    # icon = app icon source (make-icons.py -> res), not used by the page
+    robocopy "$root\assets" "$app\www\assets" /MIR /XD src icon /NFL /NDL /NJH /NJS /NP | Out-Null
+    # 2nd-trait art identical to the 1st-trait file: the page falls back to the 1st file anyway
+    python "$app\art_dupes.py" "$app\www\assets\characters"
   } else {
-    robocopy "$root\assets" "$app\www\assets" /MIR /XD src /XF *.png *.webp *.jpg *.jpeg /NFL /NDL /NJH /NJS /NP | Out-Null
+    robocopy "$root\assets" "$app\www\assets" /MIR /XD src icon /XF *.png *.webp *.jpg *.jpeg /NFL /NDL /NJH /NJS /NP | Out-Null
   }
   # 2. copy into the Android project and build a signed release APK
   Set-Location $app

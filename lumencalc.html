@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <title>루멘 카운터</title>
+<meta name="claude:search" content="Two-player HP, FP and token calculator for the card game Lumen Condensor, used on a phone at the table. Pick characters, then tap damage and heal buttons, a number pad and shields while a match timer and turn counter run. Dark game-style screen with character portraits; also keeps a game log and win-loss records.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <!-- 웹(GitHub Pages) 홈 화면 설치(PWA): 안드로이드 크롬 '앱 설치' · 아이폰 사파리 '홈 화면에 추가'. APK·아티팩트에서는 파일이 없어 무시됨 -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -76,18 +77,29 @@
 
  ■ 계산기 규칙
   - 체력 버튼(1P, 왼쪽→오른쪽): −600 −500 −400 −300 / +200 +100 −100 −200. 2P는 줄마다 좌우를 뒤집은 대칭 배치. 체력은 0~최대 사이.
-  - 체력 옆 합계: 0.5초 안에 연달아 누르면(피해·회복 섞여도) 체력 숫자(/최대) 바로 옆에 합친 값을 잠깐(1.6초) 표시.
-    체력 숫자 줄은 높이를 고정해 둠 → 합계가 나타나도 아래 칸들이 움직이지 않음.
-  - 체력 숫자 줄(체력 · 최대 체력 · 손패 마름모)을 누르면 그 캐릭터의 숫자 패드(#hppop, ui.hpPop): 숫자 = ×100(두 자리, 최대 9900).
-    데미지 ↔ 회복(누를 때마다 번갈아), ← 한 자리 지우기, C 모두 지우기, '추가 입력' = 넣고 다음 숫자, '입력 확인' = 넣고 닫기, ✕ = 그냥 닫기.
-    넣는 값은 데미지 버튼과 같은 체력 기록(로그 · 되돌리기 · 합계 표시).
+  - 체력 숫자 줄: [체력(네 자리 폭)] [보호막] … [합계] [손패 마름모]. 모두 자리 고정 → 체력 · 보호막이 바뀌어도 글자 · 누르는 곳이 움직이지 않음.
+    최대 체력은 표시하지 않음. 체력 숫자 줄은 높이도 고정 → 합계가 나타나도 아래 칸들이 움직이지 않음.
+  - 체력 옆 합계: 0.5초 안에 연달아 누르면(피해·회복 섞여도) 손패 마름모 옆(가운데 쪽)에 합친 값을 잠깐(1.6초) 크게 표시.
+  - 보호막(p.shield): 체력 옆 청회색 '+300'(체력보다 작게). 피해는 보호막이 먼저 막고 남은 만큼 체력에서 뺌.
+    보호막 숫자를 누르면 보호막 없앰. 로그 결과값은 보호막이 있으면 '4700+300'.
+    체력 막대: 보호막은 체력 끝에 이어 청회색, 최대 체력을 넘는 만큼은 반대쪽(0쪽) 끝에서부터 체력 위에 겹쳐 그림.
+    합계: 체력이 바뀌었으면 체력 변화만, 보호막만 깎였으면 그 피해를 청회색으로.
+    설정의 보호막 버튼(state.shieldBtns): OFF(기본) · ON · 일부 ON(무영 · 핀프 · 부쿠키) → 켜진 캐릭터는 −600 자리 = 보호막 +200,
+    −500 자리 = ✕(보호막 없애기). 보호막 +200은 체력 버튼과 같은 묶음 — 0.5초 안이면 피해 · 회복과 함께 한 줄
+    (+200 · +200 · −100 → 보호막 +300, 줄에는 체력 · 보호막 변화를 합쳐 dHp · dSh로 남김).
+  - 체력 숫자를 누르면 그 캐릭터의 숫자 패드(#hppop, ui.hpPop): 숫자 = ×100(두 자리, 최대 9900).
+    배틀 화면과 같은 줄 · 같은 마크업: 이름판(두상 · 1P · 이름, 안쪽 끝에 데미지 / 회복 / 보호막 · ✕),
+    체력 숫자 줄(체력 · 보호막 = 입력하면 바뀔 값, 합계 자리 = 입력값, 손패 마름모는 없음), 체력 막대(바뀔 값, 흰 잔상 = 지금 체력), 숫자 키 = 체력 막대 아래(데미지 버튼 · 특성 · 토큰 자리).
+    데미지 / 회복 / 보호막(같은 크기 버튼 셋 중 하나), ← 한 자리 지우기, C 모두 지우기, '추가 입력' = 넣고 다음 숫자, '입력 확인' = 넣고 닫기, ✕ = 그냥 닫기.
+    넣는 값은 데미지 버튼 · 보호막 버튼과 같은 기록(로그 · 되돌리기 · 합계 표시).
   - 손패 한도: 체력 구간 5000~4001 / 4000~3001 / 3000~2001 / 2000~1001 / 1000 이하.
     기본 6/7/8/9/9, 리타 6/7/8/9/10, 키메라 5/5/5/6/6(특성 ON이면 +1), CMYK 10×5.
     시작 체력 기본 5000, 무영 4500, 핀프 5500.
   - FP: 데미지 버튼 옆 + / −. 가운데 현재 FP 숫자를 탭하면 0(+ / −와 같은 FP 묶음으로 로그 · 되돌리기),
     빠르게 두 번 탭하거나 1초 누르면 FP 팝업.
-    카운트다운 위 FP 버튼 = FP 팝업: 양쪽 −9~+9. ±1~4는 데미지 버튼 자리, ±5~9는 그 위·아래 줄 다섯 칸(모두 같은 크기,
-    다섯째 칸 ±5는 FP 칸 위·아래). 누르면 바로 그 값(+ / −와 같이 3초 안이면 기록 묶음). 0 = FP 칸 자리, 가운데 ✕ 마름모 = 닫기.
+    카운트다운 위 FP 버튼 = FP 팝업: 열면 양쪽 FP 0, 사람마다 숫자 패드. 1~9 = 텐키 배열(7 8 9 / 4 5 6 / 1 2 3, 자릿수 이어 붙이기, 두 자리까지)로
+    데미지 버튼 세 칸 × 두 줄 + 그 아래 줄, + / − = 부호(±1 자리), C = 지우기(−6 자리). FP 칸은 배틀 화면의 FP 칸이 팝업 위로 보임(+ / −로 1씩, 그 값에 숫자가 이어 붙음).
+    누를 때마다 바로 그 값(+ / −와 같이 3초 안이면 기록 묶음). 가운데 ✕ 마름모 = 닫기.
   - 두 번 누르는 버튼(NEW GAME · RECORD 창의 NEW GAME · 기록 ✕ · FP 숫자): 첫 탭에 흰색 강조(.armed),
     DBL_TAP_MS(0.4초) 안에 두 번째 탭이 없으면 강조가 빠르게 사라지고 취소. 알림은 띄우지 않음 — 빨간 토스트는 할 수 없을 때 · 오류 · 웹 앱 설치 안내에만.
   - 1초 누르는 버튼(NEW GAME · ALL DELETE · CLEAR LOG): 오른쪽 위에 글자색 작은 점.
@@ -98,7 +110,7 @@
   - TURN: 탭 +1, 길게 −1.
   - 서든데스: 양쪽 체력이 모두 0이면 가운데(카운트다운 자리)에 '서든데스' 버튼이 나타남.
     탭 → 양쪽 체력 1000 · FP 0, 버튼 사라짐. 되돌리기로 취소 가능(버튼 다시 나타남).
-  - 같은 종류를 이어 누르면 되돌리기·로그에서 한 번으로 묶는다: 체력 0.5초(HP_MERGE_MS, 숫자 패드 입력은 묶지 않음), 토큰 3초(MERGE_MS), FP 3초(FP_MERGE_MS).
+  - 같은 종류를 이어 누르면 되돌리기·로그에서 한 번으로 묶는다: 체력 · 보호막 0.5초(HP_MERGE_MS, 숫자 패드 입력 · 보호막 없애기는 묶지 않음), 토큰 3초(MERGE_MS), FP 3초(FP_MERGE_MS).
     같은 종류 = 같은 플레이어의 체력(피해·회복 합쳐서 한 줄: −500, +100 → 피해 −400) / FP(1P·2P 함께 한 줄, 결과값 표시) / 같은 토큰.
   - 특성 마크: 탭하면 밝게(ON)/어둡게(OFF). 강조 효과는 은은하게(움직이는 효과 금지).
     린·이제벨·이오몽·CMYK는 게임 시작부터 특성 ON 고정(탭해도 안 꺼짐).
@@ -184,6 +196,9 @@
   - 반신(body) · 두상(face)은 캐릭터마다 일러스트 선택(설정 > 일러스트 탭, state.artPick, 저장됨). 기본 1·2번, 린 · 루트 · 부쿠키 반신과 이오몽 두상은 3번 · CMYK 두상은 4번까지(artCount).
     n번 = {id}_body{n} / {id}_face{n} 파일(1번은 번호 없음). 없으면 1번 → 그것도 없으면 대체 그림(고르기 창에서는 없는 2번부터 칸을 숨김). 특성·리타 상태·타오 토큰 그림은 하나뿐.
   - 스크립트의 CHARACTERS 목록에 한 줄 추가하면 캐릭터가 늘어남(필드 설명은 목록 위 주석).
+  - 2특성(VARIANTS: 울프 → wolf2 · 레브 → rev2): 따로 고르는 캐릭터(로그 · 전적 · 일러스트 따로, 이름 '울프 2nd').
+    선택 화면 칸은 원래 캐릭터 칸을 같이 쓰고, 고른 뒤 이름 옆 1st / 2nd 네모를 누르면 바뀜(전적 나 / 상대 칸도 같음).
+    특성 · 토큰은 원래 캐릭터 복사. 두상은 늘 원래 캐릭터 두상(일러스트 탭에 두상 고르기 없음), 반신 · 특성 그림은 wolf2_… 가 없으면 원래 캐릭터 그림.
   - 이미지는 assets/characters/{id}_{body|face|trait}.webp(.png) — 없으면 대체 그림. 자세한 건 그 폴더 README.txt.
 
  ■ 레이아웃 단위
@@ -198,10 +213,10 @@
   /* 글꼴은 모두 앱에 포함(assets/fonts/) → 인터넷 없이 바로 그려지고, 늦게 받은 글꼴로 바뀌며 화면이 출렁이지 않음.
      한글 글꼴은 이 파일에서 화면에 나올 수 있는 글자만(주석 제외) 남긴 것 (app/make-fonts.py가 빌드 때마다 다시 만듦). 라이선스: SIL OFL 1.1
      font-display: block → 기본 글꼴로 먼저 그렸다가 바꾸지 않음 (파일이 없으면 바로 기본 글꼴) */
-  @font-face { font-family: "Black Han Sans"; font-weight: 400; font-display: block; src: url(assets/fonts/BlackHanSans-400.woff2?v=0e61010f) format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 400; font-display: block; src: url(assets/fonts/IBMPlexSansKR-400.woff2?v=82d2488f) format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 600; font-display: block; src: url(assets/fonts/IBMPlexSansKR-600.woff2?v=90355601) format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 700; font-display: block; src: url(assets/fonts/IBMPlexSansKR-700.woff2?v=ac32e4d5) format("woff2"); }
+  @font-face { font-family: "Black Han Sans"; font-weight: 400; font-display: block; src: url(assets/fonts/BlackHanSans-400.woff2?v=756e0712) format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 400; font-display: block; src: url(assets/fonts/IBMPlexSansKR-400.woff2?v=4af1cceb) format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 600; font-display: block; src: url(assets/fonts/IBMPlexSansKR-600.woff2?v=10af72b1) format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 700; font-display: block; src: url(assets/fonts/IBMPlexSansKR-700.woff2?v=b4068d2d) format("woff2"); }
   @font-face { font-family: "Chakra Petch"; font-weight: 500; font-display: block;
     src: url(assets/fonts/ChakraPetch-500.woff2) format("woff2"), url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkebIl1R5_F.woff2) format("woff2"); }
   @font-face { font-family: "Chakra Petch"; font-weight: 600; font-display: block;
@@ -226,6 +241,8 @@
     --dmg-fill: #CC362E; /* 흰 글자를 올리는 빨간 바탕(토스트 · 숫자 패드 데미지): 흰 글자 대비 5:1 */
     --heal-fill: #1E8A5A; /* 흰 글자를 올리는 초록 바탕(숫자 패드 회복) */
     --heal: #3DCB8A;
+    --shield: #9DB4CC; /* 보호막(청회색): 체력 옆 숫자 · 보호막 버튼 · 숫자 패드 보호막 */
+    --shield-fill: #4F6A86; /* 흰 글자를 올리는 청회색 바탕(숫자 패드 보호막) */
     --lumen: #FFC247;
     --u: min(1cqh, .45cqw);
     --cut: calc(1.6 * var(--u));
@@ -460,6 +477,47 @@
   .fighter:not(.empty) .name { color: var(--ct, var(--cc)); text-shadow: 0 0 calc(2 * var(--u)) rgba(6, 8, 16, .9); } /* 캐릭터 상징색 */
   .fighter.empty .name { color: var(--muted); font-size: max(14px, calc(4.4 * var(--u))); }
   .fighter .ptag { font-size: max(15px, calc(4.6 * var(--u))); }
+  /* 2특성이 있는 캐릭터(울프 · 레브): 이름 옆(안쪽)에 1st / 2nd 버튼(이름 글자 높이). 누르는 곳은 보이지 않는 큰 네모 —
+     1P / 2P 글자 위끝부터 이름판의 좌우 끝 · 아래 끝까지. 누르면 1특성 ⇄ 2특성 */
+  .fighter .vsw {
+    pointer-events: auto;
+    cursor: pointer;
+    justify-self: stretch;
+    display: grid;
+    gap: calc(1 * var(--u));
+    margin: 0 -3cqw calc(-5 * var(--u));
+    padding: 0 3cqw calc(5 * var(--u));
+  }
+  .fighter.p2 .vsw { justify-items: end; }
+  .fighter .vsw .name { display: flex; align-items: center; gap: calc(2 * var(--u)); }
+  .fighter.p2 .vsw .name { flex-direction: row-reverse; }
+  /* 이름 글자(Black Han Sans 글자 높이 ≈ .76em)와 같은 높이 */
+  .fighter .vsw .vtag { margin: 0; position: relative; top: -.09em; } /* 이름 글자(줄 가운데보다 조금 위)와 가운데 맞춤 */
+  .fighter .vsw:active .vtag { filter: brightness(1.3); }
+  /* 1st / 2nd 표: 이름 글자 안(또는 옆)에 두면 그 이름 글자 크기를 따라감 — 표 높이 = 이름 글자 높이(.8em), 캐릭터 색 바탕.
+     이름이 작은 곳(로그 · 전적)에서도 읽히게 표 높이 15px · 글자 10px 아래로는 줄이지 않음 */
+  .vtag {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    height: max(.8em, 15px);
+    padding: 0 .3em;
+    margin-left: .3em;
+    vertical-align: -.02em;
+    border-radius: .14em;
+    font-family: var(--font-num);
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    background: color-mix(in srgb, var(--cc, var(--p1)) 55%, var(--surface-2));
+    text-shadow: none;
+  }
+  .vtag > span { font-size: max(.64em, 10px); }
+  .vtag.v2 { color: #ffe2a0; } /* 2nd: 1st(흰색)와 구분되는 옅은 금색 */
+  /* LOG · RECORD · ANALYSIS: 이름 글자가 작아서 표를 글자 크기만큼 (높이 ≈ 글자 한 줄, 표 글자 ≈ 이름 글자) */
+  :is(#log, #record, #anal) .vtag { height: 1.1em; padding: 0 .32em; vertical-align: .05em; }
+  :is(#log, #record, #anal) .vtag > span { font-size: .86em; }
   /* 지금 고르는 쪽 화면 바깥 모서리 빛 (1P 왼쪽 파랑, 2P 오른쪽 빨강). 터치는 통과.
      쌓는 순서: 반신 그림 < 빛(1) < 칸 · 버튼(.pickcol 2) < 이름판(3) → 버튼 · 칸은 빛에 덮이지 않음 */
   .selglow { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .3s; }
@@ -681,6 +739,8 @@
   .plate .line #badges0, .plate .line #badges1 { align-self: center; }
   .side .plate .ptag { font-size: max(18px, calc(6.2 * var(--u))); flex: none; }
   .side.p2 .plate .line { flex-direction: row-reverse; }
+  .plate .line .vtag { margin: 0 0 0 calc(-.6 * var(--u)); align-self: center; position: relative; top: -.06em; font-size: max(17px, calc(5.8 * var(--u))); }
+  .side.p2 .plate .line .vtag { margin: 0 calc(-.6 * var(--u)) 0 0; }
   /* 이름(캐릭터 상징색): 글자 높이를 1P / 2P와 같게. 아래선이 같고, 크기는 글꼴 차이만큼 줄임
      (Chakra Petch 대문자 높이 ≈ 0.71em, Black Han Sans 글자 높이 ≈ 0.76em → 6.2u × 0.71 ÷ 0.76 ≈ 5.8u) */
   .plate .cname {
@@ -729,26 +789,35 @@
     position: relative;
     display: flex;
     align-items: baseline;
-    gap: 1cqw;
+    gap: calc(1.6 * var(--u));
     /* 높이 고정: 합계(burst) 글자가 처음 나타나거나 숫자가 바뀌어도 이 줄 높이가 변하지 않음
        → 아래 체력 막대·데미지 버튼·가운데 열이 플레이 중에 움직이지 않음 (글자가 넘치면 그냥 겹쳐 그림) */
     height: calc(13 * .85 * var(--u)); /* = 체력 숫자 줄 높이(글자 13u × line-height .85), 지금까지 보이던 높이 그대로 */
   }
   .side.p2 .hpline { flex-direction: row-reverse; }
-  .hp { font-size: calc(13 * var(--u)); line-height: .85; letter-spacing: -.01em; }
-  .hpmax { font-size: max(11px, calc(3 * var(--u))); color: var(--muted); }
+  /* 체력 · 보호막 · 합계는 자리 고정: 체력 칸은 네 자리 폭, 보호막 칸은 그 옆 '+0000' 폭, 합계는 손패 마름모 옆(가운데 쪽)
+     → 체력이 세 자리가 되거나 보호막이 생겨도 다른 글자 · 누르는 곳이 움직이지 않음 */
+  .hp { flex: none; width: 4ch; font-size: calc(13 * var(--u)); line-height: .85; letter-spacing: -.01em; cursor: pointer; }
+  .side.p2 .hp { text-align: right; }
+  /* 보호막: 체력 옆 청회색 '+300' (체력보다 작게). 누르면 보호막 없애기. 0이면 자리만 남기고 숨김 */
+  .hshield { flex: none; width: 5ch; font-size: max(15px, calc(7 * var(--u))); line-height: .85; color: var(--shield); white-space: nowrap; cursor: pointer; }
+  .side.p2 .hshield { text-align: right; }
+  .hshield:not(.on) { visibility: hidden; }
   .side.ko .hp { color: var(--dmg); }
   /* 합계 표시: 체력 숫자(최대 체력) 바로 옆, 같은 기준선. 자리는 늘 잡혀 있고 투명도만 바뀜 → 체력 숫자가 밀리지 않음 */
   .burst {
+    margin: 0 calc(13.5 * var(--u)) 0 auto; /* 손패 마름모(12u) 바로 옆 */
     white-space: nowrap;
     opacity: 0;
     transition: opacity .4s;
     pointer-events: none;
   }
   .burst.show { opacity: 1; transition: none; }
-  .burst .amt { font-size: max(16px, calc(5.6 * var(--u))); }
+  .side.p2 .burst { margin: 0 auto 0 calc(13.5 * var(--u)); }
+  .burst .amt { font-size: max(20px, calc(8.4 * var(--u))); }
   .burst.dmg .amt { color: var(--dmg); }
   .burst.heal .amt { color: var(--heal); }
+  .burst.shd .amt { color: var(--shield); }
 
   .bar {
     position: relative;
@@ -763,6 +832,14 @@
   .side.p1 .bar .ghost, .side.p1 .bar .fill { left: 0; }
   .side.p2 .bar .ghost, .side.p2 .bar .fill { right: 0; }
   .bar .ghost { background: #fff; opacity: .55; transition: width .6s ease .45s; }
+  /* 보호막: 체력 끝에 이어서(.bsh), 최대 체력을 넘은 만큼은 0쪽 끝에서부터(.bsho, 체력 위에 겹침) */
+  .bar .bsh, .bar .bsho { position: absolute; top: 0; bottom: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--shield) 70%, #fff), var(--shield)); transition: width .15s ease-out, left .15s ease-out, right .15s ease-out; }
+  .side.p1 .bar .bsh { left: var(--at); }
+  .side.p2 .bar .bsh { right: var(--at); }
+  .side.p1 .bar .bsho { left: 0; }
+  .side.p2 .bar .bsho { right: 0; }
+  .bar .bsho { opacity: .9; box-shadow: inset -2px 0 rgba(0,0,0,.35); }
+  .side.p2 .bar .bsho { box-shadow: inset 2px 0 rgba(0,0,0,.35); }
   .bar .fill { background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 70%, #fff), var(--pc)); transition: width .15s ease-out; }
   .bar.low .fill { background: linear-gradient(180deg, #FFE08A, var(--lumen)); }
   .bar.crit .fill { background: linear-gradient(180deg, #FF9A93, var(--dmg)); }
@@ -793,6 +870,11 @@
     background: linear-gradient(180deg, color-mix(in srgb, var(--heal) 15%, var(--surface)), color-mix(in srgb, var(--heal) 7%, var(--surface)));
     color: var(--heal);
   }
+  .q.shield {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--shield) 16%, var(--surface)), color-mix(in srgb, var(--shield) 8%, var(--surface)));
+    color: var(--shield);
+  }
+  .q.shx { font-size: max(20px, calc(7 * var(--u))); font-weight: 700; }
   .q:active { transform: scale(.95); filter: brightness(1.5); }
   /* 백의 자리 강조(E안): 부호는 숫자 세로 가운데에 붙이고, 00은 작고 흐리게 */
   .q .qn { display: inline-flex; align-items: center; line-height: 1; }
@@ -843,47 +925,71 @@
   .toolbar button.armed, .hbtn.armed, .rdel.armed, .fp .val.armed { background: rgba(255, 255, 255, .16); transition: none; }
 
   /* 체력 숫자 패드(#hppop): 체력 숫자 줄을 누르면 그 캐릭터 칸 위에 뜸. 뒤는 FP 팝업과 같은 어두운 막 */
-  .hpline { cursor: pointer; }
   #hppop { display: contents; }
   #hppop[hidden] { display: none; }
+  /* 배틀 화면과 같은 줄을 씀(subgrid): 이름판 줄, 체력 숫자 줄, 체력 막대 줄, 숫자 패드 = 체력 막대 아래(데미지 버튼 · 특성 · 토큰 자리)
+     → 숫자 키가 배틀 화면 버튼과 같은 영역. 칸 내용은 줄 높이에 영향을 주지 않음(contain: size) → 열어도 배틀 화면 줄이 움직이지 않음.
+     바탕 판은 칸보다 조금 넓게 ::before로 그림 */
   .hpk {
+    position: relative;
     grid-row: 1 / -1;
     z-index: 31;
     min-height: 0;
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
-    gap: calc(1.6 * var(--u));
-    padding: calc(2 * var(--u)) calc(2.4 * var(--u)) calc(2.4 * var(--u));
-    background: var(--surface);
-    box-shadow: 0 0 0 1px var(--line), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.6);
-    border-radius: calc(2 * var(--u));
+    grid-template-rows: subgrid;
     animation: fpfade .12s ease-out;
     --tone: var(--dmg);
     --tone-fill: var(--dmg-fill);
   }
   .hpk.heal { --tone: var(--heal); --tone-fill: var(--heal-fill); }
+  .hpk.shield { --tone: var(--shield); --tone-fill: var(--shield-fill); }
   .hpk.p1 { grid-column: 1; }
   .hpk.p2 { grid-column: 3; }
-  .hpk header { display: flex; align-items: center; gap: calc(1.6 * var(--u)); min-width: 0; }
-  /* 1P/2P와 이름: 배틀 화면 이름판처럼 글자 아래선(baseline)을 맞춘 한 덩어리 → 그 덩어리를 토글 · ✕와 세로 가운데 맞춤 */
-  .hpkwho { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: calc(1.6 * var(--u)); }
-  .hpk header .ptag { flex: none; font-family: var(--font-num); font-weight: 700; font-size: max(16px, calc(5.2 * var(--u))); }
-  .hpk.p1 header .ptag { color: var(--p1); }
-  .hpk.p2 header .ptag { color: var(--p2); }
-  .hpk header b { flex: 1; min-width: 0; font-family: var(--font-display); font-weight: 400; font-size: max(15px, calc(4.85 * var(--u))); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* 데미지 ↔ 회복: 버튼 하나(어디를 눌러도 번갈아 바뀜), 지금 모드 쪽이 채워짐 */
-  .hpkmode { flex: none; display: flex; padding: 2px; border-radius: calc(1.2 * var(--u)); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
-  .hpkmode span { display: grid; place-items: center; min-height: 30px; padding: 0 .9em; border-radius: calc(1 * var(--u)); font-weight: 700; font-size: max(12px, calc(3 * var(--u))); color: var(--muted); }
-  .hpkmode span.on { background: var(--tone-fill); color: #fff; }
-  .hpkmode:active { filter: brightness(1.3); }
+  @property --mfs { syntax: '<length>'; inherits: true; initial-value: 14px; }
+  @property --mh { syntax: '<length>'; inherits: true; initial-value: 34px; }
+  @property --mr { syntax: '<length>'; inherits: true; initial-value: 4px; }
+  .hpk::before {
+    content: '';
+    position: absolute;
+    inset: calc(-2 * var(--u)) calc(-2.4 * var(--u));
+    z-index: -1;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.6);
+    border-radius: calc(2 * var(--u));
+  }
+  .hpk > * { contain: size; min-height: 0; }
+  /* 이름판 · 체력 숫자 줄: 배틀 화면과 같은 마크업 · 클래스(.hpk에 .side .pN) → 같은 자리 · 같은 글자 크기
+     이름판 안쪽 끝(1P 오른쪽 · 2P 왼쪽)에 데미지 / 회복 / 보호막 · ✕. 체력 숫자 = 입력하면 바뀔 체력, 합계 자리 = 입력값 (손패 마름모는 없음),
+     체력 막대 = 바뀔 체력 · 보호막(흰 잔상 = 지금 체력) */
+  .hpk .plate { grid-row: 1; }
+  .hpk .plate .who { flex: none; } /* 이름은 줄이지 않음 */
+  .hpk .hpline { grid-row: 2; }
+  .hpk .bar { grid-row: 3; }
+  .hpk .hp, .hpk .hshield { cursor: default; }
+  .hpk .burst { opacity: 1; }
+  .hpk .burst.empty { opacity: .35; }
+  .hpk .burst .qz { font-size: .6em; opacity: .55; }
+  .hpkpad { grid-row: 4 / -1; margin-top: calc(.6 * var(--u)); } /* 데미지 버튼(.ctrl)과 같은 윗선 */
+  /* 데미지 / 회복 / 보호막: 같은 크기 버튼 세 개(누른 쪽이 채워짐), 이름과 ✕ 사이를 채움. 아주 좁은 화면에서는 글자만 줄어듦(9.5cqi = 이 칸 폭 기준)
+     .hpkmode가 크기 기준(container)이면 안쪽에서 --u의 cq 단위가 이 칸 기준으로 바뀌므로, 버튼 크기는 .hpkmode에서 길이로 계산해 넘김(@property) */
+  .hpkmode {
+    flex: 1 1 0;
+    min-width: 0;
+    container-type: inline-size;
+    --mfs: max(14px, calc(3.9 * var(--u)));
+    --mh: max(34px, calc(9 * var(--u)));
+    --mr: calc(1 * var(--u));
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 2px;
+    border-radius: calc(1.2 * var(--u));
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .hpkmode button { display: grid; place-items: center; height: var(--mh); min-width: 0; padding: 0 .55em; border-radius: var(--mr); font-weight: 700; font-size: min(var(--mfs), 9.5cqi); color: var(--muted); white-space: nowrap; }
+  .hpkmode button.on { background: var(--tone-fill); color: #fff; }
+  .hpkmode button:active { filter: brightness(1.3); }
   .hpk .lclose { flex: none; }
-  .hpkval { display: flex; align-items: baseline; justify-content: space-between; gap: calc(2 * var(--u)); padding: 0 calc(1 * var(--u)); }
-  .hpkval .v { display: inline-flex; align-items: baseline; font-size: calc(11 * var(--u)); line-height: .9; color: var(--tone); }
-  .hpkval .v .qz { font-size: .55em; opacity: .55; }
-  .hpkval .v.empty { opacity: .35; }
-  .hpkval .to { display: inline-flex; align-items: baseline; gap: .3em; font-size: max(20px, calc(7.4 * var(--u))); line-height: 1; color: var(--muted); white-space: nowrap; }
-  .hpkval .to i { font-style: normal; font-size: .7em; color: var(--faint); }
-  .hpkval .to b { font-size: 1.15em; color: var(--text); font-weight: 700; }
   .hpkpad {
     min-height: 0;
     display: grid;
@@ -914,9 +1020,8 @@
   .fppanel.p1 { grid-column: 1; grid-template-columns: minmax(0, 1fr) max(46px, calc(12 * var(--u))); }
   .fppanel.p2 { grid-column: 3; grid-template-columns: max(46px, calc(12 * var(--u))) minmax(0, 1fr); }
   /* 숫자 버튼 = 데미지 버튼과 같은 크기·위치:
-     ±1~4 두 줄은 데미지 버튼 두 줄(.quick) 자리 그대로, ±5~9는 그 바로 위·아래에 같은 높이·같은 간격으로 다섯 칸
-     (데미지 버튼 넷 + FP 칸 위·아래 비어 있던 자리, 다섯 칸 모두 같은 크기. 1P: +9 … +5(FP 칸 위), 2P: +5(FP 칸 위) … +9)
-     (위·아래 줄은 .fpq 기준 절대 위치 → 높이 %가 .fpq 높이를 따라가서 화면 크기가 바뀌어도 데미지 버튼과 같음) */
+     두 줄은 데미지 버튼 두 줄(.quick) 자리 그대로, 아래 줄(.fprow.bot)은 그 바로 아래 같은 높이·같은 간격으로 다섯 칸
+     (데미지 버튼 넷 + FP 칸 아래 자리. 아래 줄은 .fpq 기준 절대 위치 → 높이 %가 .fpq 높이를 따라가서 화면 크기가 바뀌어도 데미지 버튼과 같음) */
   .fpq, .fprow {
     min-height: 0;
     display: grid;
@@ -929,14 +1034,11 @@
      (한 칸 폭 = (.fpq 폭 − 간격 3개) / 4. ±5는 FP 칸 자리에서 시작해 가운데 열 쪽으로 조금 넘어감 — 팝업 중이라 가운데는 어둡게 덮여 있음) */
   .fppanel.p1 .fprow { right: calc(-1 * ((100% - 4.2 * var(--u)) / 4 + 1.4 * var(--u))); grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .fppanel.p2 .fprow { left: calc(-1 * ((100% - 4.2 * var(--u)) / 4 + 1.4 * var(--u))); grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .fprow.top { bottom: calc(100% + 1.4 * var(--u)); }
   .fprow.bot { top: calc(100% + 1.4 * var(--u)); }
   .fppanel.p1 .fpq { grid-column: 1; }
   .fppanel.p2 .fpq { grid-column: 2; }
-  /* 0 = FP 칸과 같은 자리·크기 */
-  .fpn.zero { grid-row: 4; margin-top: calc(.6 * var(--u)); }
-  .fppanel.p1 .fpn.zero { grid-column: 2; }
-  .fppanel.p2 .fpn.zero { grid-column: 1; }
+  /* FP 칸 자리는 비워 두고 배틀 화면의 FP 칸(+ · 값 · −)을 팝업 위로 올림 → 지금 값이 보이고 + / −로 1씩도 바꿀 수 있음 */
+  .fp-open .side .fp { position: relative; z-index: 32; }
   .fpn {
     --cut: calc(1.6 * var(--u));
     min-height: 0;
@@ -949,9 +1051,12 @@
   /* 색도 데미지(빨강)·회복(초록) 버튼과 같게 */
   .fpn.plus { background: linear-gradient(180deg, color-mix(in srgb, var(--heal) 15%, var(--surface)), color-mix(in srgb, var(--heal) 7%, var(--surface))); color: var(--heal); }
   .fpn.minus { background: linear-gradient(180deg, color-mix(in srgb, var(--dmg) 16%, var(--surface)), color-mix(in srgb, var(--dmg) 8%, var(--surface))); color: var(--dmg); }
+  .fpn.fn { font-family: var(--font-num); color: var(--muted); }
+  .fpn.plus, .fpn.minus { font-size: max(26px, calc(10.5 * var(--u))); } /* 부호 키: + · − 글자가 작아 보여 크게 */
+  .fpn.blank { visibility: hidden; }
   .fpn:active { transform: scale(.95); filter: brightness(1.5); }
-  /* 지금 FP 값: 금색 안쪽 테두리 */
-  .fpn.cur { box-shadow: inset 0 0 0 calc(.5 * var(--u)) var(--lumen), inset 0 0 calc(3 * var(--u)) color-mix(in srgb, var(--lumen) 30%, transparent); }
+  /* 고른 부호(+ / −): 금색 안쪽 테두리 */
+  .fpn.sel { box-shadow: inset 0 0 0 calc(.5 * var(--u)) var(--lumen), inset 0 0 calc(3 * var(--u)) color-mix(in srgb, var(--lumen) 30%, transparent); }
   @keyframes fpfade { from { opacity: 0; } }
 
   /* 하단: 특성 마크 · 토큰 (FP 아래까지 전체 폭) */
@@ -1371,7 +1476,7 @@
   .lmeta { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: calc(2.4 * var(--u)); margin: 0 calc(2.4 * var(--u)); white-space: nowrap; overflow: hidden; font-size: max(12px, calc(3.2 * var(--u))); }
   .lmeta .lname { color: var(--lumen); letter-spacing: .04em; }
   .lmeta .lvs { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
-  .lmeta .lvs i { font-style: normal; font-family: var(--font-num); color: var(--muted); margin: 0 .6em; font-size: .85em; }
+  .lmeta .lvs i:not(.vtag) { font-style: normal; font-family: var(--font-num); color: var(--muted); margin: 0 .6em; font-size: .85em; }
   .lmeta .p1c { color: var(--p1); }
   .lmeta .p2c { color: var(--p2); }
   .lclose { width: calc(8 * var(--u)); height: calc(8 * var(--u)); min-width: 30px; min-height: 30px; border-radius: calc(1.2 * var(--u)); color: var(--muted); font-size: max(15px, calc(4 * var(--u))); position: relative; }
@@ -1456,6 +1561,7 @@
   }
   .tag.minus { background: color-mix(in srgb, var(--dmg) 22%, transparent); color: #FFA69F; }
   .tag.plus { background: color-mix(in srgb, var(--heal) 22%, transparent); color: #8FE6BD; }
+  .tag.lshield { background: color-mix(in srgb, var(--shield) 22%, transparent); color: #C9D8E8; }
   .tag.lfp { background: color-mix(in srgb, var(--lumen) 20%, transparent); color: #FFD98A; }
   .tag .f1 { color: var(--p1); } /* FP 묶음 줄의 1P 값 파랑 · 2P 값 빨강 (오른쪽 결과값과 같은 색) */
   .tag .f2 { color: var(--p2); }
@@ -1668,6 +1774,8 @@
   .rchar .facering { width: calc(12 * var(--u)); height: calc(12 * var(--u)); display: grid; background: var(--surface-3); }
   .rchar small { font-family: var(--font-num); font-weight: 700; font-size: max(11px, calc(2.2 * var(--u))); letter-spacing: .1em; }
   .rchar.me small { color: var(--p1); }
+  /* 전적 나 · 상대 칸: 이름 + 1st / 2nd를 누르면 1특성 ⇄ 2특성 (누르는 곳은 이름 줄 전체 폭) */
+  .rchar .rvar { justify-self: stretch; padding: calc(.6 * var(--u)) 0; margin: calc(-.6 * var(--u)) 0; }
   .rchar.opp small { color: var(--p2); }
   .rchar b { max-width: 100%; font-size: max(12px, calc(3.2 * var(--u))); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rchar.empty b { color: var(--faint); }
@@ -1709,7 +1817,7 @@
   .rvsname { display: flex; align-items: center; gap: .45em; min-width: 0; white-space: nowrap; overflow: hidden; }
   .rvsname .facering { flex: none; width: calc(7 * var(--u)); height: calc(7 * var(--u)); display: grid; }
   .rvsname b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .rvsname i { font-style: normal; font-family: var(--font-num); font-size: .75em; color: var(--muted); margin: 0 .2em; }
+  .rvsname i:not(.vtag) { font-style: normal; font-family: var(--font-num); font-size: .75em; color: var(--muted); margin: 0 .2em; }
   .rres { padding: .15em .6em; border-radius: calc(.8 * var(--u)); font-weight: 700; font-size: .9em; white-space: nowrap; }
   .rres.W { background: color-mix(in srgb, var(--p1) 24%, transparent); color: #A9D2FF; }
   .rres.L { background: color-mix(in srgb, var(--dmg) 24%, transparent); color: #FFA69F; }
@@ -1856,7 +1964,7 @@
   .aflow { display: flex; flex-wrap: wrap; gap: calc(.6 * var(--u)); font-size: max(12px, calc(3 * var(--u))); }
 
   @media (prefers-reduced-motion: reduce) {
-    .bar .ghost, .bar .fill, .q, .burst, .trait .mark { transition: none; }
+    .bar .ghost, .bar .fill, .bar .bsh, .bar .bsho, .q, .burst, .trait .mark { transition: none; }
     .gamestart, .fighter.next .ptag, .dtimer.done .sec { animation: none; }
   }
 </style>
@@ -1938,7 +2046,7 @@
     }
     return '#FFFFFF';
   }
-  const CHARACTERS = [
+  const CHAR_DEFS = [
     { id: 'nia', name: '니아', color: '#5BE37D', trait: '오버리밋' },
     { id: 'root', name: '루트', artCount: { body: 3 }, color: '#6CCBFF', trait: '차지' },
     { id: 'delphi', name: '델피', color: '#19C2B0', trait: '다운 스탠스', counter: { kind: 'count', label: '개러지', start: 3, max: 3 } },
@@ -1959,6 +2067,14 @@
     { id: 'cmyk', noTraitLog: true, name: 'CMYK', artCount: { face: 4 }, color: '#FF5AA0', hands: [10, 10, 10, 10, 10], traitFixed: true, counter: { kind: 'count', label: '뉴 싱글', start: 10, max: 10 } },
     { id: 'minyeong', name: '미녕이', color: '#F3E3BE', trait: '하이텐션' },
     { id: 'bukuki', name: '부쿠키', artCount: { body: 3 }, color: '#8E9BFF', counter: { kind: 'count', label: '토큰', start: 0, max: null, tapReset: true } },
+  ];
+  // 2특성 캐릭터: 따로 고르는 캐릭터(기록 · 전적 · 반신 일러스트 따로, 두상은 원래 캐릭터 것)지만 선택 화면 칸은 원래 캐릭터 칸 하나를 같이 씀.
+  //   고른 뒤 이름 옆 1st / 2nd를 누르면 바뀜. 특성 · 토큰은 지금은 원래 캐릭터를 그대로 복사.
+  //   목록 맨 뒤에 붙임 → 예전 저장(목록 번호)이 다른 캐릭터를 가리키지 않음. 그림은 {id}_… 가 없으면 원래 캐릭터 그림
+  const VARIANTS = { wolf: 'wolf2', rev: 'rev2' };
+  const CHARACTERS = [
+    ...CHAR_DEFS,
+    ...Object.entries(VARIANTS).map(([b, id]) => { const c = CHAR_DEFS.find((x) => x.id === b); return { ...c, id, base: b, name: `${c.name} 2nd` }; }),
   ].map((c, i, all) => ({
     hp: DEFAULT_HP,
     hands: DEFAULT_HANDS,
@@ -1970,6 +2086,19 @@
 
   // 프로토타입 없는 객체: 불러온 파일의 'constructor' · '__proto__' 같은 값이 캐릭터로 잡히지 않게
   const CHAR_BY_ID = Object.assign(Object.create(null), Object.fromEntries(CHARACTERS.map((c) => [c.id, c])));
+  const baseOf = (id) => (CHAR_BY_ID[id] && CHAR_BY_ID[id].base) || id; // 2특성 → 원래 캐릭터 id
+  const hasVariant = (id) => !!VARIANTS[baseOf(id)];
+  const flipVariant = (id) => (hasVariant(id) ? (CHAR_BY_ID[id].base || VARIANTS[id]) : id); // 1st ⇄ 2nd
+  const variantTag = (id) => (CHAR_BY_ID[id] && CHAR_BY_ID[id].base ? '2nd' : '1st');
+  // 화면의 캐릭터 이름: 울프 · 레브는 원래 이름 + 1st / 2nd 표(이름 글자 높이, 캐릭터 색). 글자로만 쓸 때(aria · TXT · 로그 저장)는 c.name('울프 2nd')
+  const vtagHtml = (id) => (hasVariant(id) ? `<i class="vtag num${CHAR_BY_ID[id].base ? ' v2' : ''}" style="--cc:${CHAR_BY_ID[id].color}"><span>${variantTag(id)}</span></i>` : '');
+  const baseName = (id) => esc(CHAR_BY_ID[baseOf(id)].name); // 1st / 2nd 표와 함께 쓰는 원래 이름
+  const nameH = (id) => (CHAR_BY_ID[id] ? baseName(id) + vtagHtml(id) : '?');
+  // 이름판 한 줄(배틀 화면 · 체력 숫자 패드): 1P · 이름 · 1st / 2nd
+  const plateLine = (i, c, extra = '') => `<div class="line"><span class="ptag">${i + 1}P</span><span class="cname" style="color:${c.tcolor}">${baseName(c.id)}</span>${vtagHtml(c.id)}${extra}</div>`;
+  const ROSTER = CHARACTERS.filter((c) => !c.base); // 선택 화면 칸 (2특성은 원래 칸을 같이 씀)
+  // 화면에 늘어놓는 순서: 원래 캐릭터 바로 뒤에 2특성 (설정 > 일러스트 · 분석 순서)
+  const CHAR_ORDER = ROSTER.flatMap((c) => (VARIANTS[c.id] ? [c, CHAR_BY_ID[VARIANTS[c.id]]] : [c]));
 
   // 시즌 카드 제한 (캐릭터 선택 화면 왼쪽 위 LIMITATION 창). 시즌이 바뀌면 LIMIT_SEASON과 이 목록만 고침.
   //   ['카드', '카드', …] = 종제한: 이 묶음 중 1장만 덱에 넣을 수 있음
@@ -2005,7 +2134,7 @@
   // 버전·빌드 날짜는 APK를 빌드할 때만 올림 (빌드마다 끝자리 +1, 캐릭터 정식 추가 때 가운데 자리 +1)
   // 버전 탭의 '버그 제보 · 건의 사항' 링크 (APK에서는 Capacitor가 바깥 주소를 시스템 브라우저로 엶)
   const FEEDBACK_URL = 'https://forms.gle/ThJPMxAxXwBPvzcq5';
-  const APP = { name: '루멘 카운터', author: '취룡', version: '1.1.8', build: '2026-11-24' };
+  const APP = { name: '루멘 카운터', author: '취룡', version: '1.2.0', build: '2026-12-17' };
 
   // ================= 아이콘 =================
   const I = {
@@ -2042,9 +2171,11 @@
     return CHAR_BY_ID[id] && n >= 1 && n <= artCount(CHAR_BY_ID[id], kind) ? n : 1;
   };
   const artSrc = (id, kind) => {
+    if (kind === 'face' && id !== baseOf(id)) return artSrc(baseOf(id), kind); // 2특성 두상 = 1특성 두상(고른 번호도 같이)
     const n = artPick(id, kind);
     const names = n > 1 ? [artFile(kind, n), kind] : [kind];
-    for (const n of names) for (const e of ASSET_EXTS) { const u = `${ASSET_DIR}/${id}_${n}.${e}`; if (!failed.has(u)) return u; }
+    const ids = id === baseOf(id) ? [id] : [id, baseOf(id)]; // 2특성: 제 그림이 없으면 원래 캐릭터 그림
+    for (const d of ids) for (const n of names) for (const e of ASSET_EXTS) { const u = `${ASSET_DIR}/${d}_${n}.${e}`; if (!failed.has(u)) return u; }
     return null;
   };
   const artImg = (c, kind) => {
@@ -2064,6 +2195,7 @@
       return;
     }
     if (/\.webp$/.test(src) && !failed.has(src.replace(/\.webp$/, '.png'))) { img.src = src.replace(/\.webp$/, '.png'); return; }
+    if (img.dataset.vbase) { img.src = img.dataset.vbase; delete img.dataset.vbase; return; } // 2특성: 원래 캐릭터의 같은 번호 그림
     const t = img.closest('.vtile');
     img.remove();
     if (!t) return;
@@ -2081,8 +2213,14 @@
     </div>`;
 
   // ================= state =================
-  const freshPlayer = () => ({ char: null, hp: DEFAULT_HP, maxHp: DEFAULT_HP, fp: 0, trait: false, counts: [0, 0], stance: null, sel: null, spent: false, hpTokenUsed: false, memo: [] });
+  const freshPlayer = () => ({ char: null, hp: DEFAULT_HP, maxHp: DEFAULT_HP, shield: 0, fp: 0, trait: false, counts: [0, 0], stance: null, sel: null, spent: false, hpTokenUsed: false, memo: [] });
   const ROTS = [0, 90, 180, 270]; // 설정의 화면 회전 (시계 방향)
+  // 설정의 보호막 버튼: OFF · ON · 일부 ON(무영 · 핀프 · 부쿠키만). 켜진 캐릭터는 −600 → 보호막 +200, −500 → 보호막 없애기
+  const SHIELD_MODES = ['off', 'on', 'some'];
+  const SHIELD_LABEL = { off: 'OFF', on: 'ON', some: '일부 ON' };
+  const SHIELD_SOME = ['muyoung', 'finf', 'bukuki'];
+  const SHIELD_ADD = 200;
+  const shieldBtnsOn = (p) => state.shieldBtns === 'on' || (state.shieldBtns === 'some' && SHIELD_SOME.includes(p.char));
   // 키메라 편린 메모: 목록에 있는 캐릭터 id만, 중복 없이, 최대 9명 (저장 · 불러온 파일 값 정리)
   const cleanMemo = (m) => (Array.isArray(m) ? [...new Set(m.filter((id) => typeof id === 'string' && CHAR_BY_ID[id]))].slice(0, 9) : []);
   const freshState = () => ({
@@ -2096,6 +2234,7 @@
     rot: 0, // 화면 회전(시계 방향 0 · 90 · 180 · 270°, 기본 방향에 더함): 테이블의 다른 쪽에서 보거나 폰을 반대로 눕혀 쓸 때
     artPick: {}, // 캐릭터별 그림 선택 { id: { body: 1|2, face: 1|2 } } (없으면 1번)
     names: false, // 캐릭터 선택 화면의 칸에 이름 표시 (제목 SELECT YOUR CHARACTER를 눌러 켜고 끔)
+    shieldBtns: 'off', // 설정의 보호막 버튼: 'off' · 'on'(모든 캐릭터) · 'some'(SHIELD_SOME만) → −600 · −500 자리에 보호막 +200 · 보호막 없애기
   });
   let state = freshState();
   try {
@@ -2104,6 +2243,7 @@
     state.players.forEach((p) => { p.memo = cleanMemo(p.memo); }); // 예전 저장(메모 없음) · 손상된 값
     if (saved && !ROTS.includes(saved.rot)) state.rot = saved.flip ? 180 : 0; // 예전 '화면 뒤집기' ON = 180° (없거나 잘못된 값은 기본)
     delete state.flip;
+    if (!SHIELD_MODES.includes(state.shieldBtns)) state.shieldBtns = 'off';
   } catch (e) {}
   // 저장된 캐릭터 값 정리 (예전 번호 → id). 목록에서 빠진 캐릭터면 선택 화면으로
   {
@@ -2135,7 +2275,7 @@
     if (!saveTimer) saveTimer = setTimeout(saveNow, 400);
   };
   // 플레이어 한 명의 바뀌는 값 (되돌리기 기록 · 마지막 상황 저장이 함께 씀)
-  const playerSnap = (p) => ({ hp: p.hp, fp: p.fp, trait: p.trait, counts: p.counts.slice(), stance: p.stance, sel: p.sel, spent: !!p.spent, hpTokenUsed: !!p.hpTokenUsed, memo: p.memo.slice() });
+  const playerSnap = (p) => ({ hp: p.hp, shield: p.shield || 0, fp: p.fp, trait: p.trait, counts: p.counts.slice(), stance: p.stance, sel: p.sel, spent: !!p.spent, hpTokenUsed: !!p.hpTokenUsed, memo: p.memo.slice() });
   function gameSnap() {
     return {
       players: state.players.map((p) => ({ char: p.char, maxHp: p.maxHp, ...playerSnap(p) })),
@@ -2218,8 +2358,8 @@
   };
   const signed = (n) => (n > 0 ? '+' + n : String(n).replace('-', '−'));
   const two = (n) => String(n).padStart(2, '0');
-  // 체력·FP 로그의 결과값은 [1P, 2P] 둘 다 남김 (로그에 '4700 / 5000', '+3 / 0'으로 표시)
-  const bothHp = () => state.players.map((p) => p.hp);
+  // 체력·FP 로그의 결과값은 [1P, 2P] 둘 다 남김 (로그에 '4700 / 5000', '+3 / 0'으로 표시). 보호막이 있으면 '4700+300'
+  const bothHp = () => state.players.map((p) => (p.shield ? `${p.hp}+${p.shield}` : p.hp));
   const bothFp = () => state.players.map((p) => signed(p.fp));
   const timeLeft = () => {
     const t = state.timer;
@@ -2271,11 +2411,6 @@
     Object.assign(state.log[0], { key, presses: press != null ? [press] : null });
     return state.log[0];
   }
-  // 체력 묶음 줄: 합친 값의 부호로 피해(빨강) / 회복(초록) / ±0
-  function hpRowKind(row) {
-    const net = row.presses.reduce((a, b) => a + b, 0);
-    Object.assign(row, net < 0 ? { text: '피해', kind: 'dmg' } : net > 0 ? { text: '회복', kind: 'heal' } : { text: '체력', kind: 'hp0' });
-  }
   const fmtTime = (ms) => { const d = new Date(ms); return `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`; };
   const fmtArchiveName = (d) => `${two(d.getMonth() + 1)}${two(d.getDate())}${two(d.getHours())}${two(d.getMinutes())}`;
 
@@ -2300,22 +2435,24 @@
         <div class="glow"></div><div class="bigdia"></div><span class="unzone" aria-hidden="true"></span>
         <div class="body art contain">${silhouette('c' + i, c.color)}${artImg(c, 'body')}</div>
         <div class="plate">
-          <span class="ptag">${i + 1}P</span>
-          <div class="name">${esc(c.name)}</div>
+          ${hasVariant(c.id)
+    ? `<div class="vsw" data-a="variant" data-p="${i}" role="button" aria-label="${baseName(c.id)} 1특성 / 2특성 바꾸기">
+            <span class="ptag">${i + 1}P</span><div class="name"><span>${baseName(c.id)}</span>${vtagHtml(c.id)}</div></div>`
+    : `<span class="ptag">${i + 1}P</span><div class="name">${esc(c.name)}</div>`}
         </div>
       </button>`;
   }
 
   // 역삼각형: 윗줄 W칸, 아래로 갈수록 한 칸씩 줄고 반 칸씩 들여써서 마름모가 맞물림
   function rosterLayout() {
-    const need = CHARACTERS.length + MIN_EMPTY_SLOTS;
+    const need = ROSTER.length + MIN_EMPTY_SLOTS;
     const R = ROSTER_ROWS;
     const W = Math.max(R, Math.ceil((need + (R * (R - 1)) / 2) / R));
     const slots = [];
     let k = 0;
     for (let r = 0; r < R; r++) {
       for (let c = 0; c < W - r; c++) {
-        slots.push({ c: k < CHARACTERS.length ? CHARACTERS[k] : null, col: 1 + r + c * 2, row: r + 1 });
+        slots.push({ c: k < ROSTER.length ? ROSTER[k] : null, col: 1 + r + c * 2, row: r + 1 });
         k++;
       }
     }
@@ -2367,7 +2504,7 @@
             <button data-a="settings" aria-label="설정">SETTING</button>
           </div>
         </div>
-        ${rosterHtml((id) => [a.char === id, b.char === id], 'pick')}
+        ${rosterHtml((id) => [baseOf(a.char) === id, baseOf(b.char) === id], 'pick')}
         <div class="startbar">${bottom}</div>
       </div>
       ${fighterHtml(1)}`);
@@ -2382,21 +2519,28 @@
       const h = Math.floor(Math.abs(v) / 100), rest = String(Math.abs(v) % 100).padStart(2, '0');
       return `<span class="qn"><span class="qs">${v < 0 ? '−' : '+'}</span><span class="qh">${h}</span><span class="qz">${rest}</span></span>`;
     };
-    const quick = quickOrder(i).map((v) => `<button class="q num chamfer${v > 0 ? ' heal' : ''}" data-a="hp" data-p="${i}" data-v="${v}" aria-label="${signed(v)}">${qLabel(v)}</button>`).join('');
+    // 보호막 버튼이 켜진 캐릭터: −600 자리 = 보호막 +200, −500 자리 = 보호막 없애기
+    const sh = shieldBtnsOn(p);
+    const quick = quickOrder(i).map((v) => (sh && v === -600
+      ? `<button class="q shield num chamfer" data-a="shield" data-p="${i}" data-v="${SHIELD_ADD}" aria-label="보호막 +${SHIELD_ADD}">${qLabel(SHIELD_ADD)}</button>`
+      : sh && v === -500
+        ? `<button class="q shield shx chamfer" data-a="shieldoff" data-p="${i}" aria-label="보호막 없애기">✕</button>`
+        : `<button class="q num chamfer${v > 0 ? ' heal' : ''}" data-a="hp" data-p="${i}" data-v="${v}" aria-label="${signed(v)}">${qLabel(v)}</button>`)).join('');
     return `
       <div class="side p${i + 1}" id="side${i}">
         <div class="plate">
           <div class="facering dia">${faceArt(c, false, 'art dia')}</div>
           <div class="who">
-            <div class="line"><span class="ptag">${i + 1}P</span><span class="cname" style="color:${c.tcolor}">${esc(c.name)}</span><span id="badges${i}"></span></div>
+            ${plateLine(i, c, `<span id="badges${i}"></span>`)}
           </div>
         </div>
-        <div class="hpline" data-a="hppop" data-p="${i}" role="button" aria-label="${i + 1}P 체력: 눌러서 숫자로 데미지 · 회복 입력">
-          <span class="hp num" id="hp${i}">0</span><span class="hpmax num" id="hpmax${i}"></span>
+        <div class="hpline">
+          <span class="hp num" id="hp${i}" data-a="hppop" data-p="${i}" role="button" aria-label="${i + 1}P 체력: 눌러서 숫자로 데미지 · 회복 · 보호막 입력">0</span>
+          <span class="hshield num" id="shield${i}" data-a="shieldoff" data-p="${i}" role="button" aria-label="${i + 1}P 보호막: 누르면 없애기"></span>
           <div class="hand" aria-label="최대 손패"><b class="dia num" id="hand${i}">0</b></div>
           <div class="burst num" id="burst${i}"><span class="amt"></span></div>
         </div>
-        <div class="bar" id="bar${i}"><div class="ghost"></div><div class="fill"></div></div>
+        <div class="bar" id="bar${i}">${BAR_HTML}</div>
         <div class="ctrl">
           ${i === 0 ? `<div class="quick">${quick}</div>${fpHtml(i)}` : `${fpHtml(i)}<div class="quick">${quick}</div>`}
         </div>
@@ -2410,47 +2554,68 @@
       </div>`;
   }
 
-  // FP 팝업 (가운데 FP 버튼): 양쪽 칸 전체를 덮는 −9~+9 버튼, 1P·2P 둘 다 입력 가능.
-  // 0 = FP 칸 자리, 숫자 = 가운데에서 멀수록 큰 수 (위 두 줄 +, 아래 두 줄 −), 닫기 = 카운트다운 마름모 자리의 ✕ 마름모.
-  // 열려 있는 동안은 칸을 다시 만들지 않고 지금 값 표시(.cur)만 바꿈 (누를 때마다 깜빡이지 않게)
+  // FP 팝업 (가운데 FP 버튼): 양쪽 칸을 덮는 FP 숫자 패드, 1P·2P 둘 다 입력 가능. 열면 양쪽 FP 0 (ui.fpPop = 입력 중인 숫자 · 부호)
+  //   1~9 = 텐키 배열(7 8 9 / 4 5 6 / 1 2 3, 자릿수 이어 붙이기, 두 자리까지): 1P는 데미지 버튼 왼쪽 세 칸 + 아래 줄, 2P는 오른쪽 세 칸 + 아래 줄
+  //   + / − = 부호(데미지 버튼 ±1 자리), C = 지우기(−6 자리). FP 칸은 배틀 화면의 FP 칸(+ · 값 · −)이 팝업 위로 보임
+  //   닫기 = 카운트다운 마름모 자리의 ✕ 마름모. 열려 있는 동안은 칸을 다시 만들지 않고 값 · 부호 표시만 바꿈 (깜빡이지 않게)
   function renderFpPop() {
-    const el = g$('fppop'), open = !!ui.fpPop;
+    const el = g$('fppop'), f = ui.fpPop, open = !!f;
     setProp(el, 'hidden', !open);
     $('game').classList.toggle('fp-open', open); // 가운데 FP 버튼·닫기(✕ 마름모)를 팝업 위로
     if (!open) { if (el.firstChild) el.innerHTML = ''; return; }
     if (!el.firstChild) {
-      const btn = (i, v) => `<button class="fpn num chamfer${v > 0 ? ' plus' : v < 0 ? ' minus' : ' zero'}" data-a="fpset" data-p="${i}" data-v="${v}" aria-label="${i + 1}P FP ${signed(v)}">${signed(v)}</button>`;
+      const KEY = { '+': ['+', 'plus', '양수로'], m: ['−', 'minus', '음수로'], c: ['C', 'fn', '지우기'] };
+      const key = (i, v) => {
+        if (v == null) return '<i class="fpn blank"></i>';
+        const [label, cls, aria] = KEY[v] || [v, 'dig', `숫자 ${v}`];
+        return `<button class="fpn num chamfer ${cls}" data-a="fpkey" data-p="${i}" data-v="${v}" aria-label="${i + 1}P FP ${aria}">${label}</button>`;
+      };
       const panel = (i) => {
-        const row = (r) => (i === 0 ? r.slice().reverse() : r).map((v) => btn(i, v)).join('');
+        // 1P: [7 8 9 +] [4 5 6 −] [1 2 3 C ·]  /  2P: 좌우 대칭 자리, 숫자 순서는 그대로 [+ 7 8 9] [− 4 5 6] [· C 1 2 3]
+        const rows = i === 0
+          ? [['7', '8', '9', '+'], ['4', '5', '6', 'm'], ['1', '2', '3', 'c', null]]
+          : [['+', '7', '8', '9'], ['m', '4', '5', '6'], [null, 'c', '1', '2', '3']];
+        const r = rows.map((row) => row.map((v) => key(i, v)).join(''));
         return `<div class="fppanel p${i + 1}">
-          <div class="fpq">${row([1, 2, 3, 4])}${row([-1, -2, -3, -4])}
-            <div class="fprow top">${row([5, 6, 7, 8, 9])}</div><div class="fprow bot">${row([-5, -6, -7, -8, -9])}</div></div>
-          ${btn(i, 0)}</div>`;
+          <div class="fpq">${r[0]}${r[1]}<div class="fprow bot">${r[2]}</div></div></div>`;
       };
       el.innerHTML = `
         <div class="fpbg"></div>
         ${panel(0)}${panel(1)}`;
     }
-    el.querySelectorAll('.fpn').forEach((b) => b.classList.toggle('cur', Number(b.dataset.v) === state.players[b.dataset.p].fp));
+    state.players.forEach((p, i) => {
+      // 배틀 화면 + / − · 되돌리기로 FP가 바뀌었으면 입력 중인 숫자 · 부호를 그 값에 맞춤 (다음 숫자는 거기에 이어 붙음)
+      if (p.fp !== f.v[i]) { f.n[i] = p.fp ? String(Math.abs(p.fp)) : ''; f.neg[i] = p.fp < 0; f.v[i] = p.fp; }
+      el.querySelector(`.fpn[data-p="${i}"][data-v="+"]`).classList.toggle('sel', !f.neg[i]);
+      el.querySelector(`.fpn[data-p="${i}"][data-v="m"]`).classList.toggle('sel', f.neg[i]);
+    });
   }
 
-  // 체력 숫자 패드 (체력 숫자 줄을 누르면): 그 캐릭터 칸 위. 숫자 = ×100, 추가 입력 / 입력 확인 / ✕
+  const HP_MODES = [['dmg', '데미지'], ['heal', '회복'], ['shield', '보호막']];
+  // 체력 숫자 패드 (체력 숫자를 누르면): 그 캐릭터 칸 위. 숫자 = ×100, 데미지 / 회복 / 보호막, 추가 입력 / 입력 확인 / ✕
   // 골격은 열 때 한 번만 만들고, 누를 때마다 값 · 모드 표시만 바꿈 (다시 그리면 나타나는 효과가 되풀이돼 깜빡임)
   function renderHpPop() {
     const el = g$('hppop'), hp = ui.hpPop;
     setProp(el, 'hidden', !hp);
     if (!hp) { if (el.firstChild) el.innerHTML = ''; return; }
-    const i = hp.i, p = state.players[i], heal = hp.mode === 'heal';
+    const i = hp.i, p = state.players[i], mode = hp.mode;
     if (!el.firstChild || el.dataset.p !== String(i)) {
       const c = charOf(p);
       const key = (v, label = v, cls = 'num', aria = '') => `<button class="hpkn ${cls} chamfer" data-a="hpkey" data-v="${v}"${aria ? ` aria-label="${aria}"` : ''}>${label}</button>`;
       el.dataset.p = String(i);
       el.innerHTML = `<div class="fpbg" data-a="hpclose"></div>
-        <div class="hpk p${i + 1}">
-          <header><span class="hpkwho"><span class="ptag">${i + 1}P</span><b style="color:${c.tcolor}">${esc(c.name)}</b></span>
-            <button class="hpkmode" data-a="hpmode" aria-label="데미지 ↔ 회복 바꾸기"><span data-v="dmg">데미지</span><span data-v="heal">회복</span></button>
-            <button class="lclose" data-a="hpclose" aria-label="닫기">✕</button></header>
-          <div class="hpkval"><span class="v num"><span class="vn"></span><span class="qz">00</span></span><span class="to num"><span class="from"></span><i>→</i><b></b></span></div>
+        <div class="hpk side p${i + 1}">
+          <div class="plate">
+            <div class="facering dia">${faceArt(c, false, 'art dia')}</div>
+            <div class="who">${plateLine(i, c)}</div>
+            <span class="hpkmode">${HP_MODES.map(([m, t]) => `<button data-a="hpmode" data-v="${m}">${t}</button>`).join('')}</span>
+            <button class="lclose" data-a="hpclose" aria-label="닫기">✕</button>
+          </div>
+          <div class="hpline">
+            <span class="hp num"></span><span class="hshield num"></span>
+            <div class="burst num show"><span class="amt"><span class="vn"></span><span class="qz">00</span></span></div>
+          </div>
+          <div class="bar">${BAR_HTML}</div>
           <div class="hpkpad">
             ${[7, 8, 9, 4, 5, 6, 1, 2, 3].map((d) => key(d)).join('')}${key('del', '←', 'fn', '한 자리 지우기')}${key(0)}${key('clr', 'C', 'fn', '모두 지우기')}
             <button class="hpkgo next chamfer" data-a="hpenter" data-v="next">추가<br>입력</button>
@@ -2459,14 +2624,25 @@
         </div>`;
     }
     const amt = Number(hp.n || 0) * 100;
-    const next = Math.max(0, Math.min(p.maxHp, p.hp + (heal ? amt : -amt)));
-    el.querySelector('.hpk').classList.toggle('heal', heal);
-    el.querySelectorAll('.hpkmode span').forEach((m) => m.classList.toggle('on', (m.dataset.v === 'heal') === heal));
-    const v = el.querySelector('.hpkval .v');
-    v.classList.toggle('empty', !amt);
-    setText(v.firstElementChild, `${heal ? '+' : '−'}${hp.n || '0'}`);
-    setText(el.querySelector('.to .from'), p.hp);
-    setText(el.querySelector('.to b'), next);
+    // 입력하면 바뀔 체력 · 보호막 (데미지는 보호막이 먼저 막음) → 배틀 화면의 체력 · 보호막 자리에, 입력값은 합계 자리에
+    const sh = p.shield || 0;
+    const [nHp, nSh] = mode === 'shield' ? [p.hp, sh + amt]
+      : mode === 'heal' ? [Math.min(p.maxHp, p.hp + amt), sh] : [Math.max(0, p.hp - Math.max(0, amt - sh)), Math.max(0, sh - amt)];
+    setClass(el.querySelector('.hpk'), `hpk side p${i + 1}${mode === 'dmg' ? '' : ' ' + mode}${nHp <= 0 ? ' ko' : ''}`);
+    el.querySelectorAll('.hpkmode button').forEach((m) => m.classList.toggle('on', m.dataset.v === mode));
+    setText(el.querySelector('.hpline .hp'), nHp);
+    const shEl = el.querySelector('.hpline .hshield');
+    setText(shEl, nSh ? '+' + nSh : '');
+    shEl.classList.toggle('on', !!nSh);
+    // 체력 막대: 바뀔 체력 · 보호막, 흰 잔상 = 지금 체력 (줄어드는 만큼이 보임)
+    const bar = el.querySelector('.hpk .bar'), [ghost, fill] = bar.children, pct = hpPct(nHp, p.maxHp);
+    barTone(bar, pct);
+    ghost.style.width = hpPct(p.hp, p.maxHp) + '%';
+    fill.style.width = pct + '%';
+    barShield(bar, nHp, nSh, p.maxHp);
+    const b = el.querySelector('.hpline .burst');
+    setClass(b, `burst num show ${mode === 'dmg' ? 'dmg' : mode === 'heal' ? 'heal' : 'shd'}${amt ? '' : ' empty'}`);
+    setText(b.querySelector('.vn'), `${mode === 'dmg' ? '−' : '+'}${hp.n || '0'}`);
   }
 
   const fpHtml = (i) => `
@@ -2651,21 +2827,34 @@
   }
 
   const barPrev = [null, null];
+  // 체력 막대 (배틀 화면 · 체력 숫자 패드가 같이 씀): 체력 %, 색 구간, 보호막
+  const BAR_HTML = '<div class="ghost"></div><div class="fill"></div><div class="bsh"></div><div class="bsho"></div>';
+  const hpPct = (hp, max) => (max ? Math.max(0, Math.min(100, (hp / max) * 100)) : 0);
+  const barTone = (bar, pct) => { bar.classList.toggle('low', pct <= 40 && pct > 20); bar.classList.toggle('crit', pct <= 20); };
+  // 보호막: 체력 끝에서 이어서, 최대 체력을 넘는 만큼은 반대쪽(0쪽) 끝에서부터
+  function barShield(bar, hp, sh, max) {
+    const [, , bsh, bsho] = bar.children, room = Math.max(0, max - hp);
+    bsh.style.setProperty('--at', hpPct(hp, max) + '%');
+    bsh.style.width = hpPct(Math.min(sh, room), max) + '%';
+    bsho.style.width = hpPct(sh - room, max) + '%';
+  }
   function updateGame() {
     state.players.forEach((p, i) => {
       const c = charOf(p);
-      const pct = p.maxHp ? Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100)) : 0;
+      const pct = hpPct(p.hp, p.maxHp);
       setText(g$('hp' + i), p.hp);
-      setText(g$('hpmax' + i), i === 0 ? '/' + p.maxHp : p.maxHp + '/'); // 2P는 좌우 대칭이라 '5000/ 3500'
+      const shEl = g$('shield' + i);
+      setText(shEl, p.shield ? '+' + p.shield : '');
+      setClass(shEl, 'hshield num' + (p.shield ? ' on' : ''));
       const hand = g$('hand' + i);
       setText(hand, handLimit(p));
       hand.style.setProperty('--hc', HAND_COLORS[hpBand(p)]);
       g$('side' + i).classList.toggle('ko', p.hp <= 0);
       g$('side' + i).classList.toggle('trait-on', !!p.trait);
       const bar = g$('bar' + i);
-      bar.classList.toggle('low', pct <= 40 && pct > 20);
-      bar.classList.toggle('crit', pct <= 20);
-      const fill = bar.lastElementChild, ghost = bar.firstElementChild; // <div class="ghost"> <div class="fill">
+      barTone(bar, pct);
+      const [ghost, fill] = bar.children; // ghost · fill · 보호막 · 최대 체력을 넘은 보호막
+      barShield(bar, p.hp, p.shield || 0, p.maxHp);
       if (barPrev[i] == null) {
         ghost.style.transition = fill.style.transition = 'none';
         fill.style.width = ghost.style.width = pct + '%';
@@ -2693,8 +2882,9 @@
       const b = ui.burst[i];
       const bEl = g$('burst' + i);
       const live = b && Date.now() - b.t < BURST_MS;
-      setClass(bEl, 'burst num' + (b ? (b.amt < 0 ? ' dmg' : b.amt > 0 ? ' heal' : '') : '') + (live ? ' show' : ''));
-      if (live) setText(bEl.firstElementChild, b.amt ? signed(b.amt) : '±0');
+      // 체력이 바뀌었으면 체력 변화만, 보호막만 깎였으면 그 피해를 청회색으로
+      setClass(bEl, 'burst num' + (b ? (b.hp < 0 ? ' dmg' : b.hp > 0 ? ' heal' : b.ab ? ' shd' : '') : '') + (live ? ' show' : ''));
+      if (live) setText(bEl.firstElementChild, b.hp ? signed(b.hp) : b.ab ? signed(-b.ab) : '±0');
     });
     fitDirty = false;
     renderFpPop();
@@ -2761,14 +2951,15 @@
     if (!c) { htmlCache.delete(el); return; }
     const cur = artPick(c.id, p.kind);
     const tiles = Array.from({ length: artCount(c, p.kind) }, (_, k) => k + 1).map((n) => {
-      const src = `${ASSET_DIR}/${c.id}_${artFile(p.kind, n)}.${ASSET_EXTS[0]}`;
+      const file = (id) => `${ASSET_DIR}/${id}_${artFile(p.kind, n)}.${ASSET_EXTS[0]}`;
+      const vb = c.base ? ` data-vbase="${file(c.base)}"` : '';
       return `<button class="vtile ${p.kind}${n === cur ? ' on' : ''}" data-a="artpick" data-id="${c.id}" data-kind="${p.kind}" data-set="${n}" aria-label="${n}번">
-          <span class="art${p.kind === 'face' ? ' dia' : ''}"><span class="vnone">없음</span><img src="${src}" data-vkind="${p.kind}" alt="" draggable="false"></span>
+          <span class="art${p.kind === 'face' ? ' dia' : ''}"><span class="vnone">없음</span><img src="${file(c.id)}" data-vkind="${p.kind}"${vb} alt="" draggable="false"></span>
           <b class="num">${n}번</b></button>`;
     }).join('');
     setHtml(el, `
       <div class="artpanel">
-        <header><b>${esc(c.name)} · ${KIND_LABEL[p.kind]}</b><button data-a="artpopclose" aria-label="닫기">✕</button></header>
+        <header><b>${nameH(c.id)} · ${KIND_LABEL[p.kind]}</b><button data-a="artpopclose" aria-label="닫기">✕</button></header>
         <div class="vtiles">${tiles}</div>
       </div>`);
   }
@@ -2858,14 +3049,22 @@
 
   // ---------- GAME LOG (Digimon Memory Checker 로그와 같은 구성) ----------
   // chars: 그 로그 게임의 [1P, 2P] 캐릭터 id. 예전 줄(ch 없음)은 이걸로 이름을 찾음
+  // 누른 값 글자: 숫자는 ±, 보호막 버튼('S+200' · 'S-300')은 '보호막+200'
+  const pressText = (x) => (typeof x === 'string' && x[0] === 'S' ? `보호막${signed(Number(x.slice(1)))}` : signed(x));
   function logRowParts(r, chars) {
     const c = r.side != null ? CHAR_BY_ID[r.ch || (chars && chars[r.side])] : null;
     // FP 묶음(fpx)의 누른 값은 [1P/2P, 값] 쌍, 나머지는 숫자
-    const net = r.presses && r.kind !== 'fpx' ? r.presses.reduce((a, b) => a + b, 0) : null;
+    const net = r.presses && r.kind !== 'fpx' && r.dHp == null ? r.presses.reduce((a, b) => a + b, 0) : null;
     let tag;
     let tagCls = 'state';
     let fpSides = null; // FP 묶음 줄: [[0 또는 1, '결과 FP'], …] → 화면에서 1P 파랑 · 2P 빨강으로
-    if (r.kind === 'dmg' || r.kind === 'heal') { tag = `${r.text} ${signed(net)}`; tagCls = r.kind === 'dmg' ? 'minus' : 'plus'; }
+    if (r.dHp != null) {
+      // 체력 · 보호막 묶음 줄: '피해 −300 · 보호막 +100'처럼 바뀐 것만
+      const h = r.dHp, sh = r.dSh || 0;
+      tag = [h ? `${h < 0 ? '피해' : '회복'} ${signed(h)}` : '', r.off ? '보호막 없앰' : sh ? `보호막 ${signed(sh)}` : ''].filter(Boolean).join(' · ') || '체력 ±0';
+      tagCls = h < 0 ? 'minus' : h > 0 ? 'plus' : sh ? 'lshield' : 'state';
+    }
+    else if (r.kind === 'dmg' || r.kind === 'heal') { tag = `${r.text} ${signed(net)}`; tagCls = r.kind === 'dmg' ? 'minus' : 'plus'; }
     else if (r.kind === 'hp0') { tag = '체력 ±0'; }
     else if (r.kind === 'fp') { tag = `FP ${signed(net)}`; tagCls = 'lfp'; } // 예전 저장(한쪽만 묶던 줄)
     else if (r.kind === 'fpx') {
@@ -2881,8 +3080,8 @@
     else tag = r.text;
     return {
       time: r.t ? fmtTime(r.t) : '--:--:--', turn: `T${r.turn}`, tag, tagCls, fpSides,
-      who: r.side != null ? `${r.side + 1}P` : '', name: c ? c.name : '',
-      presses: r.presses && r.presses.length > 1 && r.kind !== 'fpx' ? r.presses.map(signed).join(' · ') : '',
+      who: r.side != null ? `${r.side + 1}P` : '', name: c ? c.name : '', cid: c ? c.id : '',
+      presses: r.presses && r.presses.length > 1 && r.kind !== 'fpx' ? r.presses.map(pressText).join(' · ') : '',
       value: Array.isArray(r.value) ? r.value.map(String) : r.value != null ? String(r.value) : null,
     };
   }
@@ -2890,7 +3089,7 @@
   // → 펼친 폴드폰처럼 로그가 늘 보일 때도 탭마다 수백 줄을 다시 만들지 않음
   const rowHtmlCache = new WeakMap();
   function logRowHtml(r, chars) {
-    const sig = `${r.t}|${r.undone ? 1 : 0}|${r.presses ? r.presses.length : 0}|${r.value}|${chars || ''}`;
+    const sig = `${r.t}|${r.undone ? 1 : 0}|${r.presses ? r.presses.length : 0}|${r.value}|${r.dHp}|${r.dSh}|${chars || ''}`;
     const hit = rowHtmlCache.get(r);
     if (hit && hit.sig === sig) return hit.html;
     const html = buildRowHtml(r, chars);
@@ -2900,11 +3099,13 @@
   function buildRowHtml(r, chars) {
     const x = logRowParts(r, chars);
     const side = r.side != null ? ` p${r.side + 1}` : '';
-    const who = x.who ? `<span class="who">${x.who}${x.name ? `<b>${esc(x.name)}</b>` : ''}</span>` : '';
+    const who = x.who ? `<span class="who">${x.who}${x.cid ? `<b>${nameH(x.cid)}</b>` : ''}</span>` : '';
     const { tag, tagCls } = x;
     // FP 묶음 줄: 'FP'는 노랑(태그 색), 1P 값은 파랑, 2P 값은 빨강
     const tagHtml = x.fpSides
-      ? `FP ${x.fpSides.map(([k, v]) => `<span class="f${k + 1}">${k + 1}P ${esc(v)}</span>`).join(' · ')}` : esc(tag);
+      ? `FP ${x.fpSides.map(([k, v]) => `<span class="f${k + 1}">${k + 1}P ${esc(v)}</span>`).join(' · ')}`
+      // 게임 시작 줄: 저장된 글자 대신 그 게임 캐릭터로 (울프 · 레브는 1st / 2nd 표)
+      : r.kind === 'start' && chars && CHAR_BY_ID[chars[0]] && CHAR_BY_ID[chars[1]] ? `게임 시작 · ${nameH(chars[0])} vs ${nameH(chars[1])}` : esc(tag);
     const presses = x.presses ? `<span class="presses">${esc(x.presses)}</span>` : '';
     return `
       <div class="lrow${side}${r.undone ? ' undone' : ''}">
@@ -2952,8 +3153,8 @@
     const g = ui.logView === 'current' ? currentLogGame() : archiveLogGame(arcs[Number(ui.logView)]);
     const rows = g.entries.map((r) => logRowHtml(r, g.chars)).join('');
     // 머리줄: 지금 보고 있는 로그 이름 · 1P(캐릭터) VS 2P(캐릭터)
-    const cn = (k) => (g.chars && CHAR_BY_ID[g.chars[k]] ? CHAR_BY_ID[g.chars[k]].name : '');
-    const vs = cn(0) || cn(1) ? `<span class="lvs"><span class="p1c">1P ${esc(cn(0))}</span><i>VS</i><span class="p2c">2P ${esc(cn(1))}</span></span>` : '';
+    const cn = (k) => (g.chars && CHAR_BY_ID[g.chars[k]] ? nameH(g.chars[k]) : '');
+    const vs = cn(0) || cn(1) ? `<span class="lvs"><span class="p1c">1P ${cn(0)}</span><i>VS</i><span class="p2c">2P ${cn(1)}</span></span>` : '';
     const meta = `<span class="lmeta">${g.entries.length || vs ? `<span class="lname num">${esc(g.name)}</span>${vs}` : ''}</span>`;
     return `
       <div class="logpanel">
@@ -3098,6 +3299,7 @@
   const okRow = (r) => {
     if (!r || typeof r !== 'object' || Array.isArray(r)) return false;
     if (r.presses != null && !Array.isArray(r.presses)) delete r.presses;
+    if (r.dHp != null && !(isNum(r.dHp) && isNum(r.dSh || 0))) { delete r.dHp; delete r.dSh; }
     if (r.kind === 'fpx' && !(Array.isArray(r.presses) && r.presses.every(Array.isArray))) r.kind = '';
     if (r.side != null && r.side !== 0 && r.side !== 1) r.side = null;
     return true;
@@ -3105,7 +3307,7 @@
   // 불러온 게임의 마지막 상황: 캐릭터 값 정리(예전 번호 → id), 모양이 틀리면 없음으로 (불러와도 그 게임 이어하기만 안 됨)
   //   체력 · FP · 토큰이 숫자가 아니면 이어하기 도중 멈출 수 있어서 함께 검사
   const isNum = (n) => typeof n === 'number' && Number.isFinite(n);
-  const okPlayer = (x) => x && typeof x === 'object' && isNum(x.hp) && isNum(x.maxHp) && isNum(x.fp)
+  const okPlayer = (x) => x && typeof x === 'object' && isNum(x.hp) && isNum(x.maxHp) && isNum(x.fp) && (x.shield == null || isNum(x.shield))
     && (x.counts == null || (Array.isArray(x.counts) && x.counts.length === 2 && x.counts.every(isNum)));
   const okSnap = (sn) => {
     if (!sn || !Array.isArray(sn.players) || sn.players.length !== 2 || !sn.players.every(okPlayer)) return null;
@@ -3175,7 +3377,7 @@
       '로그 이름: 누르면 그 게임 보기',
       '로그 이름 1초 누르기: 그 게임의 마지막 상황을 불러와 이어하기',
       '자동 보관: 새 게임 · 앱 다시 열기 때 최근 10게임',
-      '이어 누르기: 한 줄로 묶여요 (체력 0.5초 · 토큰 · FP 3초 · 숫자 패드는 따로)',
+      '이어 누르기: 한 줄로 묶여요 (체력 · 보호막 함께 0.5초 · 토큰 · FP 3초 · 숫자 패드는 따로)',
       '되돌림: 되돌린 기록은 흐리게 남아요',
       'RECORD: 이 로그의 1P · 2P로 전적 메모',
       'TXT EXPORT · IMPORT: 파일로 저장 · 불러오기 (불러오면 지금 로그는 바뀌어요)',
@@ -3292,6 +3494,7 @@
     ['캐릭터 선택', [
       '캐릭터 칸: 처음 고른 캐릭터가 1P, 다음이 2P',
       '고른 캐릭터 · 아래 반신: 누르면 그쪽 선택 취소',
+      '이름 옆 1st / 2nd (울프 · 레브): 누르면 1특성 ⇄ 2특성 (전적 나 · 상대 칸도 같아요)',
       '↻: 1P · 2P 선택 모두 취소',
       'GAME START: 둘 다 고르면 시작',
       'SELECT YOUR CHARACTER: 캐릭터 이름 표시 켜기 · 끄기',
@@ -3299,14 +3502,15 @@
       'RECORD: 전적 메모']],
     ['체력', [
       '빨간 · 초록 버튼: 피해 · 회복',
-      '체력 숫자: 숫자 패드 (입력 × 100 · 데미지 ↔ 회복 · 추가 입력 / 입력 확인)',
+      '체력 숫자: 숫자 패드 (입력 × 100 · 데미지 / 회복 / 보호막 · 추가 입력 / 입력 확인)',
+      '보호막: 체력 옆 청회색 숫자 · 체력 막대에도 표시 · 피해를 먼저 막아요 · 누르면 보호막 없애기',
       '연달아 누르기: 체력 옆에 합계 표시',
       '이름 옆 마름모: 지금 체력의 최대 손패',
       '서든데스: 양쪽 체력이 0이면 가운데에 나타나요 · 누르면 양쪽 체력 1000 · FP 0']],
     ['FP · 특성 · 토큰', [
       '+ · −: FP 1씩',
       'FP 숫자: 누르면 0 · 빠르게 두 번 또는 1초 누르기 = FP 창',
-      'FP 버튼: 양쪽 FP를 −9 ~ +9로 바로 입력',
+      'FP 버튼: FP 창 (열면 양쪽 FP 0 · 숫자 키로 입력 · + / − 부호 · C 지우기)',
       '특성 마크: ON · OFF',
       '토큰 + · −: 개수 조절',
       '키메라 편린 숫자: 기술을 쓴 캐릭터 메모 (편린보다 많이 고르면 편린도 늘어요)']],
@@ -3320,7 +3524,7 @@
       '로그 이름: 누르면 그 게임 보기',
       '로그 이름 1초 누르기: 그 게임의 마지막 상황을 불러와 이어하기',
       '자동 보관: 새 게임 · 앱 다시 열기 때 최근 10게임',
-      '이어 누르기: 한 줄로 묶여요 (체력 0.5초 · 토큰 · FP 3초 · 숫자 패드는 따로)',
+      '이어 누르기: 한 줄로 묶여요 (체력 · 보호막 함께 0.5초 · 토큰 · FP 3초 · 숫자 패드는 따로)',
       'TXT EXPORT · IMPORT: 파일로 저장 · 불러오기 (불러오면 지금 로그는 바뀌어요)',
       'ALL DELETE: 1초 누르기 = 모든 로그 삭제',
       '아래 로그: 펼친 폴드폰 · 태블릿 · 화면 회전 90° / 270°에서 게임 화면 아래에 보여요']],
@@ -3339,6 +3543,7 @@
       'APP INSTALL: 웹 버전을 홈 화면에 설치 (설치할 수 있는 브라우저에서만)',
       '경기 시간: 바꾸면 바로 적용',
       '화면 회전: 기본 · 90° · 180° · 270°',
+      '보호막 버튼: ON이면 −600 · −500 자리에 보호막 +200 · ✕(보호막 없애기) (일부 ON = 무영 · 핀프 · 부쿠키만)',
       '아래 로그 비율 · 고정: 펼친 폴드폰 · 태블릿',
       '전적 기록 수 제한: 넘치면 오래된 기록부터 정리 (승패 · 승률은 남아요)',
       '일러스트: 캐릭터마다 반신 · 두상 고르기']],
@@ -3365,6 +3570,8 @@
         </section>
         <section class="setsec"><div class="setrow"><div><b>화면 회전</b></div></div>
           <div class="presets">${ROTS.map((r) => `<button class="chamfer${r === state.rot ? ' on' : ''}" data-a="rot" data-set="${r}" aria-pressed="${r === state.rot}">${r ? `${r}°` : '기본'}</button>`).join('')}</div></section>
+        <section class="setsec"><div class="setrow"><div><b>보호막 버튼</b></div></div>
+          <div class="presets">${SHIELD_MODES.map((m) => `<button class="chamfer${m === state.shieldBtns ? ' on' : ''}" data-a="shieldbtns" data-set="${m}" aria-pressed="${m === state.shieldBtns}">${SHIELD_LABEL[m]}</button>`).join('')}</div></section>
         <section class="setsec"><div class="setrow"><div><b>전적 기록 수 제한</b></div></div>
           <div class="presets">${REC_LIMITS.map((n) => `<button class="chamfer${n === rec.limit ? ' on' : ''}" data-a="reclimit" data-set="${n}">${n ? `${n}개` : '무제한'}</button>`).join('')}</div></section>
         ${splitMode() === 'sq' ? `<section class="setsec"><div class="setrow"><div><b>아래 로그 비율</b></div></div>
@@ -3373,11 +3580,14 @@
           <button class="switch chamfer${state.dockLock ? ' on' : ''}" data-a="docklock" aria-pressed="${!!state.dockLock}">${state.dockLock ? 'ON' : 'OFF'}</button></div></section>` : ''}
       </div>` : tab === 'chars' ? `
       <div class="setbody chars">
-        ${CHARACTERS.map((c) => `<div class="charrow">
+        ${CHAR_ORDER.map((c) => `<div class="charrow">
           <div class="facering dia">${faceArt(c, false, 'art dia')}</div>
-          <b>${esc(c.name)}</b>
-          ${ART_PICK_KINDS.map((k) => `<button class="seg" data-a="artpop" data-id="${c.id}" data-kind="${k}" aria-label="${esc(c.name)} ${KIND_LABEL[k]} 일러스트 고르기">
-            <span>${KIND_LABEL[k]}</span><b class="num">${artPick(c.id, k)}번</b></button>`).join('')}
+          <b>${nameH(c.id)}</b>
+          ${ART_PICK_KINDS.map((k) => (c.base && k === 'face'
+    // 2특성 두상 = 1특성 두상 → 고르기 없음 (빈 칸으로 자리만 맞춤)
+    ? `<span class="seg" aria-hidden="true" style="visibility:hidden"><span>${KIND_LABEL[k]}</span><b class="num">1번</b></span>`
+    : `<button class="seg" data-a="artpop" data-id="${c.id}" data-kind="${k}" aria-label="${esc(c.name)} ${KIND_LABEL[k]} 일러스트 고르기">
+            <span>${KIND_LABEL[k]}</span><b class="num">${artPick(c.id, k)}번</b></button>`)).join('')}
         </div>`).join('')}
       </div>` : tab === 'about' ? `
       <div class="setbody about">
@@ -3449,7 +3659,7 @@
   ui.rec = { open: false, view: 'list', charSort: 'n', more: REC_PAGE, form: { me: null, opp: null, date: null }, pick: null, openGrp: new Set(), armDel: null };
   ui.anal = { open: false, who: null }; // 전적 분석 창 (who = 내 캐릭터 id, null = 전체)
   const recName = (id) => (CHAR_BY_ID[id] ? CHAR_BY_ID[id].name : '?');
-  const recNameB = (id) => `<b style="color:${CHAR_BY_ID[id] ? CHAR_BY_ID[id].tcolor : 'inherit'}">${esc(recName(id))}</b>`; // 전적 · 분석 창의 캐릭터 이름 = 고유색
+  const recNameB = (id) => `<b style="color:${CHAR_BY_ID[id] ? CHAR_BY_ID[id].tcolor : 'inherit'}">${nameH(id)}</b>`; // 전적 · 분석 창의 캐릭터 이름 = 고유색
   const recFace = (id) => `<span class="facering dia">${CHAR_BY_ID[id] ? faceArt(CHAR_BY_ID[id], false, 'art dia') : '<span class="art dia"></span>'}</span>`;
   // 최신이 위: 날짜, 같은 날이면 넣은 순서의 반대
   const sortedRecs = () => rec.list.slice().sort((a, b) => (a.date === b.date ? b.id - a.id : a.date < b.date ? 1 : -1));
@@ -3561,7 +3771,7 @@
     }
     const f = R.form;
     const side = (k, label) => `<button class="rchar ${k}${f[k] ? '' : ' empty'}" data-a="recpick" data-v="${k}" aria-label="${label} 캐릭터 고르기">
-        ${recFace(f[k])}<small>${k === 'me' ? 'ME' : 'VS'}</small>${f[k] ? recNameB(f[k]) : `<b>${label}</b>`}</button>`;
+        ${recFace(f[k])}<small>${k === 'me' ? 'ME' : 'VS'}</small>${!f[k] ? `<b>${label}</b>` : hasVariant(f[k]) ? `<span class="rvar" data-a="recvar" data-v="${k}" role="button" aria-label="1특성 / 2특성 바꾸기">${recNameB(f[k])}</span>` : recNameB(f[k])}</button>`;
     setHtml($('rhtools'), `<button class="hbtn anbtn" data-a="analopen" aria-label="전적 분석 리포트">ANALYSIS</button><button class="hbtn dbl${ui.armed === 'recnew' ? ' armed' : ''}" data-a="recnew" aria-label="새 게임 (두 번 눌러 캐릭터 선택으로)">NEW GAME</button><button class="lclose" data-a="record" aria-label="닫기">✕</button>`);
     setHtml($('rvs'), `${side('me', '나')}<button class="rswap chamfer" data-a="recswap" aria-label="나와 상대 자리 바꾸기">⇄</button>${side('opp', '상대')}`);
     setHtml($('rtabs'), [['list', '기록'], ['date', '날짜별'], ['char', '캐릭터별']]
@@ -3623,7 +3833,7 @@
       <div class="artpanel">
         <header><b class="${k === 'me' ? 'p1' : 'p2'}"><span class="ptag">${k === 'me' ? 'ME' : 'VS'}</span>${k === 'me' ? '내 캐릭터' : '상대 캐릭터'}</b><button data-a="recpickclose" aria-label="닫기">✕</button></header>
         <div class="rpwrap">
-          ${rosterHtml((id) => [f.me === id, f.opp === id], 'recset', ' rproster')}
+          ${rosterHtml((id) => [baseOf(f.me) === id, baseOf(f.opp) === id], 'recset', ' rproster')}
           <button class="rpbtn chamfer" data-a="recpickclose" aria-label="뒤로가기">뒤로가기</button>
         </div>
       </div>`);
@@ -3653,10 +3863,10 @@
     const who = mine.some(([id]) => id === ui.anal.who) ? ui.anal.who : null;
     const items = who ? all.filter((r) => r.me === who) : all, tot = recCount(items);
     const face = (id, on) => `<button class="aface${on ? ' on' : ''}" data-a="analwho" data-v="${id || ''}" ${id ? `style="--cc:${CHAR_BY_ID[id].color};--ct:${CHAR_BY_ID[id].tcolor}"` : ''} aria-label="${id ? esc(recName(id)) : '전체'} 분석">
-        ${id ? recFace(id) : '<span class="aall">ALL</span>'}<b>${id ? esc(recName(id)) : '전체'}</b></button>`;
+        ${id ? recFace(id) : '<span class="aall">ALL</span>'}<b>${id ? nameH(id) : '전체'}</b></button>`;
     const faces = face(null, !who) + mine.filter(([id]) => CHAR_BY_ID[id]).map(([id]) => face(id, id === who)).join('');
     // 두상 줄도 리포트와 함께 스크롤 (캐릭터 고르기는 이 줄에서만)
-    const head = `<header><b>ANALYSIS<small>전적 분석${who ? ` · ${esc(recName(who))}` : ''}</small></b><button class="qhelp" data-a="help" data-v="anal" aria-label="ANALYSIS 도움말">?</button><button class="lclose" data-a="analclose" aria-label="닫기">✕</button></header>
+    const head = `<header><b>ANALYSIS<small>전적 분석${who ? ` · ${nameH(who)}` : ''}</small></b><button class="qhelp" data-a="help" data-v="anal" aria-label="ANALYSIS 도움말">?</button><button class="lclose" data-a="analclose" aria-label="닫기">✕</button></header>
       <div class="abody" id="abody"><nav class="afaces">${faces}</nav>`;
     if (!tot.n) return `${head}<div class="rempty">아직 분석할 승 · 패 전적이 없어요.</div></div>`;
     // 순서가 필요한 것: 남은 기록 줄(오래된 것부터)
@@ -3683,8 +3893,8 @@
       const rateRank = (pool.length ? pool : mine).slice().sort(byRate).slice(0, ANAL_TOP);
       const pickRank = mine.slice(0, ANAL_TOP);
       const color = (id) => (CHAR_BY_ID[id] ? `${CHAR_BY_ID[id].color};--ct:${CHAR_BY_ID[id].tcolor}` : 'var(--lumen)');
-      const hero = (title, [id], big, sub) => `<div class="ahero" style="--cc:${color(id)}">${recFace(id)}<span class="ht">${title}</span><b>${esc(recName(id))}</b><small>${sub}</small><span class="hv">${big}</span></div>`;
-      const minor = (list, val) => list.slice(1).map((g, k) => `<div class="aminor" style="--cc:${color(g[0])}"><span class="rk num">${k + 2}</span>${recFace(g[0])}<b>${esc(recName(g[0]))}</b><span class="swl">${val(g[2], true)}</span><span class="aval">${val(g[2])}</span></div>`).join('');
+      const hero = (title, [id], big, sub) => `<div class="ahero" style="--cc:${color(id)}">${recFace(id)}<span class="ht">${title}</span><b>${nameH(id)}</b><small>${sub}</small><span class="hv">${big}</span></div>`;
+      const minor = (list, val) => list.slice(1).map((g, k) => `<div class="aminor" style="--cc:${color(g[0])}"><span class="rk num">${k + 2}</span>${recFace(g[0])}<b>${nameH(g[0])}</b><span class="swl">${val(g[2], true)}</span><span class="aval">${val(g[2])}</span></div>`).join('');
       const pickVal = (c, sub) => (sub ? `${c.n}판 · 승률 ${c.rate}%` : `${pctOf(c.n, tot.n)}%`);
       const rateVal = (c, sub) => (sub ? wlText(c) : `${c.rate}%`);
       top = `<section class="aheroes">
@@ -3701,7 +3911,7 @@
     const opps = charGroups(items, (r) => r.opp);
     const first = new Map(), baseOpp = new Set(Object.keys(rec.base.pairs).map((k) => k.split('|')).filter(([m]) => !who || m === who).map(([, o]) => o));
     seq.forEach((r, k) => { if (!first.has(r.opp)) first.set(r.opp, k); });
-    const met = (id) => (baseOpp.has(id) || !first.has(id) ? CHARACTERS.findIndex((c) => c.id === id) - 1000 : first.get(id));
+    const met = (id) => (baseOpp.has(id) || !first.has(id) ? CHAR_ORDER.findIndex((c) => c.id === id) - 1000 : first.get(id));
     const earlier = (a, b) => met(a[0]) - met(b[0]);
     const pool = opps.filter(([, , c]) => c.n >= ANAL_MIN);
     const lack = tot.n < ANAL_NEED ? `데이터가 부족해요 (${tot.n}/${ANAL_NEED})` : '';
@@ -3792,7 +4002,9 @@
     recgrp(_, v) { const s = ui.rec.openGrp; if (!s.delete(v)) s.add(v); },
     recpick(_, v) { ui.rec.pick = v; },
     recpickclose() { ui.rec.pick = null; },
-    recset(_, v) { ui.rec.form[ui.rec.pick] = v; ui.rec.pick = null; },
+    recset(_, v) { const f = ui.rec.form; f[ui.rec.pick] = baseOf(f[ui.rec.pick]) === v ? f[ui.rec.pick] : v; ui.rec.pick = null; }, // 같은 칸이면 1st / 2nd 유지
+    // 나 / 상대 칸의 1st / 2nd (울프 · 레브): 1특성 ⇄ 2특성
+    recvar(_, k) { const f = ui.rec.form; if (f[k]) f[k] = flipVariant(f[k]); },
     // 나 ⇄ 상대 자리 바꾸기 (2P 쪽이 나일 때)
     recswap() { const f = ui.rec.form; [f.me, f.opp] = [f.opp, f.me]; },
     // 결과 버튼: 바로 저장 (규칙은 위 표)
@@ -3886,6 +4098,7 @@
       const c = charOf(p);
       const ct = c.counter;
       p.hp = p.maxHp = c.hp;
+      p.shield = 0;
       p.fp = 0; p.trait = !!(c.traitFixed || c.traitOn); p.stance = null; p.sel = null; p.spent = false; p.hpTokenUsed = false;
       p.counts = ct && ct.start ? [ct.start, ct.kind === 'dual' ? ct.start : 0] : [0, 0];
       p.memo = [];
@@ -3920,24 +4133,48 @@
 
   // 체력 바꾸기 (데미지 · 회복 버튼, 체력 숫자 패드). 피해·회복은 한 묶음: HP_MERGE_MS(0.5초) 안에 이어 누르면 합친 값 한 줄
   // (−500, +100 → 피해 −400). pad = 숫자 패드로 넣은 값 → 앞뒤 어느 입력과도 묶지 않고 늘 새 줄 · 새 되돌리기 지점
+  // 피해는 보호막이 먼저 막고 남은 만큼 체력에서 뺌. 로그 · 합계 표시의 값 = 보호막 + 체력에서 빠진 양
   function changeHp(i, d, pad) {
     const p = state.players[i];
-    const next = Math.max(0, Math.min(p.maxHp, p.hp + d));
-    if (next === p.hp) return;
+    const absorb = d < 0 ? Math.min(p.shield || 0, -d) : 0;
+    const next = Math.max(0, Math.min(p.maxHp, p.hp + d + absorb));
+    if (next === p.hp && !absorb) return;
     const key = `hp${i}`;
     const merged = record(pad ? `${key}pad` : key, `${i + 1}P 체력`, pad ? 0 : HP_MERGE_MS);
-    const real = next - p.hp;
+    const dHp = next - p.hp;
     const beforeHp = p.hp;
     p.hp = next;
-    const row = logEntry(merged, key, i, '피해', bothHp(), 'dmg', real);
-    hpRowKind(row);
+    p.shield = (p.shield || 0) - absorb;
+    hpLog(i, merged, dHp - absorb, dHp, -absorb);
     autoTrait(i, beforeHp);
     autoToken(i, beforeHp);
     const now = Date.now();
     const b = ui.burst[i];
-    ui.burst[i] = b && now - b.t < HP_MERGE_MS ? { amt: b.amt + real, t: now } : { amt: real, t: now }; // 로그 묶음과 같은 기준으로 합침
+    // 합계: hp = 체력 변화, ab = 보호막이 막은 피해. 로그 묶음과 같은 기준(0.5초)으로 합침
+    ui.burst[i] = b && now - b.t < HP_MERGE_MS ? { hp: b.hp + dHp, ab: b.ab + absorb, t: now } : { hp: dHp, ab: absorb, t: now };
     clearTimeout(burstTimers[i]);
     burstTimers[i] = setTimeout(refresh, BURST_MS + 20);
+  }
+
+  // 보호막 바꾸기. how: 'btn' = 보호막 +200 버튼 · 'pad' = 숫자 패드 · 'off' = 없애기
+  // 보호막 +200은 체력 버튼과 같은 묶음(0.5초): +200 · +200 · −100 → 보호막 +300 한 줄. 숫자 패드 · 없애기는 늘 새 줄
+  function changeShield(i, d, how) {
+    const p = state.players[i];
+    const cur = p.shield || 0, next = Math.max(0, cur + d);
+    if (next === cur) return;
+    const key = `hp${i}`;
+    const merged = record(how === 'btn' ? key : key + how, `${i + 1}P 체력`, how === 'btn' ? HP_MERGE_MS : 0);
+    p.shield = next;
+    hpLog(i, merged, 'S' + (next - cur), 0, next - cur, how === 'off');
+  }
+  // 체력 · 보호막 기록 줄 (한 사람에 한 묶음). press = 누른 값(체력 숫자, 보호막 버튼은 'S+200'), dHp · dSh = 체력 · 보호막 변화
+  // 줄에는 합친 변화(dHp · dSh)를 남기고, 종류는 합친 체력 변화의 부호로 피해 / 회복, 체력이 그대로면 보호막 / ±0 (태그 글자는 logRowParts)
+  function hpLog(i, merged, press, dHp, dSh, off) {
+    const row = logEntry(merged, `hp${i}`, i, '피해', bothHp(), 'dmg', press);
+    const h = (row.dHp = (row.dHp || 0) + dHp), sh = (row.dSh = (row.dSh || 0) + dSh);
+    if (off) row.off = true;
+    Object.assign(row, h < 0 ? { text: '피해', kind: 'dmg' } : h > 0 ? { text: '회복', kind: 'heal' }
+      : sh ? { text: '보호막', kind: 'shield' } : { text: '체력', kind: 'hp0' });
   }
 
   // ================= 두 번 눌러 확인 =================
@@ -3972,18 +4209,24 @@
       // 둘 다 고른 상태: 고른 캐릭터를 다시 누르면 그쪽 선택 취소(미러전이면 2P부터), 다른 칸은 무시
       if (n == null) {
         const [a, b] = state.players;
-        if (b.char === v) b.char = null;
-        else if (a.char === v) a.char = null;
+        if (baseOf(b.char) === v) b.char = null;
+        else if (baseOf(a.char) === v) a.char = null;
         return;
       }
       state.players[n].char = v;
     },
     unpick(i) { state.players[i].char = null; },
+    // 고른 캐릭터 이름 옆 1st / 2nd (울프 · 레브): 1특성 ⇄ 2특성
+    variant(i) { const p = state.players[i]; if (p.char) p.char = flipVariant(p.char); },
     unpickAll() { clearPicks(); },
     start() {
       if (state.players.every((p) => p.char != null)) { startGame(); return 'shown'; }
     },
     hp(i, v) { changeHp(i, Number(v), false); },
+    shield(i, v) { changeShield(i, Number(v), 'btn'); },
+    shieldoff(i) { changeShield(i, -(state.players[i].shield || 0), 'off'); },
+    // 설정의 보호막 버튼 (게임 중이면 데미지 버튼을 다시 만듦)
+    shieldbtns(_, __, d) { if (SHIELD_MODES.includes(d.set)) state.shieldBtns = d.set; if (state.screen === 'game') buildGame(); },
     // FP는 1P·2P 한 묶음: 3초 안이면 양쪽 입력이 한 줄 (로그는 결과값 "FP 1P +3 · 2P −2", 되돌리기도 한 번)
     fp(i, v) {
       const merged = record('fp', 'FP', FP_MERGE_MS);
@@ -3991,11 +4234,27 @@
       logEntry(merged, 'fp', null, 'FP', bothFp(), 'fpx', [i, Number(v)]);
     },
     // FP 팝업 (가운데 FP 버튼). 고르면 바로 그 값, 팝업은 ✕로 닫을 때까지 열려 있음
-    fppop() { if (state.screen === 'game') Object.assign(ui, { fpPop: true, hpPop: null }); },
-    // 체력 숫자 패드: n = 입력한 숫자(문자열, 최대 두 자리) × 100, mode = 'dmg' | 'heal'
+    // FP 팝업: 열 때 양쪽 FP 0 (+ / −와 같은 FP 묶음으로 기록), 입력 중인 숫자(n) · 부호(neg)는 사람마다
+    fppop() {
+      if (state.screen !== 'game' || ui.fpPop) return;
+      Object.assign(ui, { fpPop: { n: ['', ''], neg: [false, false], v: [0, 0] }, hpPop: null }); // v = 패드가 마지막으로 넣은 FP
+      state.players.forEach((_, i) => actions.fpset(i, 0));
+    },
+    // FP 팝업 키: 숫자 = 이어 붙이기(두 자리까지, 앞자리 0 없음), + / m = 부호, c = 지우기 → 누를 때마다 바로 그 FP로
+    fpkey(i, v) {
+      const f = ui.fpPop;
+      if (!f) return;
+      if (v === 'c') { f.n[i] = ''; f.neg[i] = false; }
+      else if (v === '+' || v === 'm') f.neg[i] = v === 'm';
+      else if (/^\d$/.test(v)) { const n = (f.n[i] + v).replace(/^0+/, ''); if (n.length > 2) return; f.n[i] = n; }
+      else return;
+      f.v[i] = (f.neg[i] ? -1 : 1) * Number(f.n[i] || 0);
+      actions.fpset(i, f.v[i]);
+    },
+    // 체력 숫자 패드: n = 입력한 숫자(문자열, 최대 두 자리) × 100, mode = 'dmg' | 'heal' | 'shield'
     hppop(i) { if (state.screen === 'game' && !ui.fpPop) ui.hpPop = { i, mode: 'dmg', n: '' }; },
     hpclose() { ui.hpPop = null; },
-    hpmode() { if (ui.hpPop) ui.hpPop.mode = ui.hpPop.mode === 'heal' ? 'dmg' : 'heal'; }, // 누를 때마다 데미지 ↔ 회복
+    hpmode(_, v) { if (ui.hpPop && HP_MODES.some(([m]) => m === v)) ui.hpPop.mode = v; },
     hpkey(_, v) {
       const h = ui.hpPop;
       if (!h) return;
@@ -4007,7 +4266,11 @@
       const h = ui.hpPop;
       if (!h) return;
       const amt = Number(h.n || 0) * 100;
-      if (amt) { changeHp(h.i, h.mode === 'heal' ? amt : -amt, true); buzz(8); }
+      if (amt) {
+        if (h.mode === 'shield') changeShield(h.i, amt, 'pad');
+        else changeHp(h.i, h.mode === 'heal' ? amt : -amt, true);
+        buzz(8);
+      }
       h.n = '';
       if (v === 'close') ui.hpPop = null;
     },

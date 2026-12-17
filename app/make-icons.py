@@ -20,8 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = next((p for p in (ROOT / 'assets' / 'icon' / f'app-icon.{e}' for e in ('webp', 'png')) if p.exists()), None)
 OUT = ROOT / 'app' / 'android' / 'app' / 'src' / 'art' / 'res'
 DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
-# 무손실 WebP (exact: 투명한 곳의 색도 그대로). main/res 의 기본 아이콘도 .webp 라 같은 이름으로 덮어씀
-WEBP = {'lossless': True, 'quality': 100, 'method': 6, 'exact': True}
+# 손실 WebP 품질 90(그림 · 일러스트는 눈으로 차이 없음, 무손실의 절반 이하), 투명도(둥근 모서리)는 무손실.
+# main/res 의 기본 아이콘도 .webp 라 같은 이름으로 덮어씀
+WEBP = {'quality': 90, 'alpha_quality': 100, 'method': 6}
 
 
 def rounded(img, radius_ratio):
