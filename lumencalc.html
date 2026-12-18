@@ -804,8 +804,15 @@
   .side.p2 .hshield { text-align: right; }
   .hshield:not(.on) { visibility: hidden; }
   .side.ko .hp { color: var(--dmg); }
-  /* 합계 표시: 체력 숫자(최대 체력) 바로 옆, 같은 기준선. 자리는 늘 잡혀 있고 투명도만 바뀜 → 체력 숫자가 밀리지 않음 */
+  /* 합계 표시: 손패 마름모 옆, 체력 숫자와 같은 기준선. 투명도만 바뀜.
+     폭 0인 기준점에서 가운데 반대쪽으로 글자를 그림 → 숫자가 나타나거나 길어져도 이 줄 · 칸 폭이 변하지 않음 (UI 고정)
+     글자 크기는 '−5000'(가장 긴 합계)이 체력 · 보호막('+0000') 칸과 겹치지 않는 크기 */
   .burst {
+    flex: none;
+    width: 0;
+    display: flex;
+    justify-content: flex-end; /* 1P: 기준점(마름모 옆)에서 왼쪽으로 */
+    align-items: baseline;
     margin: 0 calc(13.5 * var(--u)) 0 auto; /* 손패 마름모(12u) 바로 옆 */
     white-space: nowrap;
     opacity: 0;
@@ -813,8 +820,8 @@
     pointer-events: none;
   }
   .burst.show { opacity: 1; transition: none; }
-  .side.p2 .burst { margin: 0 auto 0 calc(13.5 * var(--u)); }
-  .burst .amt { font-size: max(20px, calc(8.4 * var(--u))); }
+  .side.p2 .burst { justify-content: flex-start; margin: 0 auto 0 calc(13.5 * var(--u)); }
+  .burst .amt { font-size: max(20px, calc(7.4 * var(--u))); }
   .burst.dmg .amt { color: var(--dmg); }
   .burst.heal .amt { color: var(--heal); }
   .burst.shd .amt { color: var(--shield); }
@@ -2134,7 +2141,7 @@
   // 버전·빌드 날짜는 APK를 빌드할 때만 올림 (빌드마다 끝자리 +1, 캐릭터 정식 추가 때 가운데 자리 +1)
   // 버전 탭의 '버그 제보 · 건의 사항' 링크 (APK에서는 Capacitor가 바깥 주소를 시스템 브라우저로 엶)
   const FEEDBACK_URL = 'https://forms.gle/ThJPMxAxXwBPvzcq5';
-  const APP = { name: '루멘 카운터', author: '취룡', version: '1.2.0', build: '2026-12-17' };
+  const APP = { name: '루멘 카운터', author: '취룡', version: '1.2.1', build: '2026-12-19' };
 
   // ================= 아이콘 =================
   const I = {
