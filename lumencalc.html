@@ -76,16 +76,17 @@
      경기 시간·카운트다운에는 안내 문구 없이 숫자만. 되돌리기 때 알림은 띄우지 않음(로그에 흐리게 '되돌림').
 
  ■ 계산기 규칙
-  - 체력 버튼(1P, 왼쪽→오른쪽): −600 −500 −400 −300 / +200 +100 −100 −200. 2P는 줄마다 좌우를 뒤집은 대칭 배치. 체력은 0~최대 사이.
+  - 체력 버튼(1P, 왼쪽→오른쪽): −600 −500 −400 −300 / +200 +100 −200 −100. 2P는 줄마다 좌우를 뒤집은 대칭 배치. 체력은 0~최대 사이.
+    설정의 2P 배치(state.same2): 데미지 · 회복 버튼(hp) / 특성(trait)을 따로 대칭(기본) · 동일(1P와 같은 왼쪽→오른쪽 순서). FP 칸은 늘 가운데 쪽.
   - 체력 숫자 줄: [체력(네 자리 폭)] [보호막] … [합계] [손패 마름모]. 모두 자리 고정 → 체력 · 보호막이 바뀌어도 글자 · 누르는 곳이 움직이지 않음.
     최대 체력은 표시하지 않음. 체력 숫자 줄은 높이도 고정 → 합계가 나타나도 아래 칸들이 움직이지 않음.
-  - 체력 옆 합계: 0.5초 안에 연달아 누르면(피해·회복 섞여도) 손패 마름모 옆(가운데 쪽)에 합친 값을 잠깐(1.6초) 크게 표시.
+  - 체력 옆 합계: 0.75초 안에 연달아 누르면(피해·회복 섞여도) 손패 마름모 옆(가운데 쪽)에 합친 값을 잠깐(1.6초) 크게 표시.
   - 보호막(p.shield): 체력 옆 청회색 '+300'(체력보다 작게). 피해는 보호막이 먼저 막고 남은 만큼 체력에서 뺌.
     보호막 숫자를 누르면 보호막 없앰. 로그 결과값은 보호막이 있으면 '4700+300'.
     체력 막대: 보호막은 체력 끝에 이어 청회색, 최대 체력을 넘는 만큼은 반대쪽(0쪽) 끝에서부터 체력 위에 겹쳐 그림.
     합계: 체력이 바뀌었으면 체력 변화만, 보호막만 깎였으면 그 피해를 청회색으로.
-    설정의 보호막 버튼(state.shieldBtns): OFF(기본) · ON · 일부 ON(무영 · 핀프 · 부쿠키) → 켜진 캐릭터는 −600 자리 = 보호막 +200,
-    −500 자리 = ✕(보호막 없애기). 보호막 +200은 체력 버튼과 같은 묶음 — 0.5초 안이면 피해 · 회복과 함께 한 줄
+    설정의 보호막 버튼(state.shieldBtns): OFF(기본) · 일부 ON(핀프 · 무영 · 부쿠키) · ON → 켜진 캐릭터는 −600 자리 = 보호막 +200,
+    −500 자리 = ✕(보호막 없애기). 보호막 +200은 체력 버튼과 같은 묶음 — 0.75초 안이면 피해 · 회복과 함께 한 줄
     (+200 · +200 · −100 → 보호막 +300, 줄에는 체력 · 보호막 변화를 합쳐 dHp · dSh로 남김).
   - 체력 숫자를 누르면 그 캐릭터의 숫자 패드(#hppop, ui.hpPop): 숫자 = ×100(두 자리, 최대 9900).
     배틀 화면과 같은 줄 · 같은 마크업: 이름판(두상 · 1P · 이름, 안쪽 끝에 데미지 / 회복 / 보호막 · ✕),
@@ -102,15 +103,15 @@
     누를 때마다 바로 그 값(+ / −와 같이 3초 안이면 기록 묶음). 가운데 ✕ 마름모 = 닫기.
   - 두 번 누르는 버튼(NEW GAME · RECORD 창의 NEW GAME · 기록 ✕ · FP 숫자): 첫 탭에 흰색 강조(.armed),
     DBL_TAP_MS(0.4초) 안에 두 번째 탭이 없으면 강조가 빠르게 사라지고 취소. 알림은 띄우지 않음 — 빨간 토스트는 할 수 없을 때 · 오류 · 웹 앱 설치 안내에만.
-  - 1초 누르는 버튼(NEW GAME · ALL DELETE · CLEAR LOG): 오른쪽 위에 글자색 작은 점.
+  - 1초 누르는 버튼(NEW GAME · ALL DELETE · CLEAR LOG): 오른쪽 위에 글자색 좌우로 길쭉한 점.
   - 두 번 누르는 NEW GAME(툴바 · RECORD 창): 왼쪽 위에 글자색 작은 점 2개(.dbl).
   - 카운트다운(10초/30초, 아래 버튼으로 바꿈): 탭=시작, 도는 중(또는 끝난 뒤) 탭=처음으로 돌아가 멈춤, 0이 되고 5초 뒤 저절로 처음으로.
     멈춰 있을 때는 숫자 대신 초시계 그림. 길게 누르기 없음. 효과음 없음.
   - 경기 시간: 탭=시작/일시정지, 길게=초기화. 남은 1분부터 노란색, 10초부터 빨간색. 설정에서 분 단위로 바꾸면 즉시 적용.
   - TURN: 탭 +1, 길게 −1.
-  - 서든데스: 양쪽 체력이 모두 0이면 가운데(카운트다운 자리)에 '서든데스' 버튼이 나타남.
+  - 서든데스: 양쪽 체력이 모두 0이면 가운데(카운트다운 자리)에 '서든데스' 버튼이 나타남. 누르면 턴도 1부터(로그 T1 · '서든데스 턴 1 시작', 턴 버튼은 S.D 1), 3턴까지만(SUDDEN_DEATH_TURNS, 끝나면 남은 체력으로 승패).
     탭 → 양쪽 체력 1000 · FP 0, 버튼 사라짐. 되돌리기로 취소 가능(버튼 다시 나타남).
-  - 같은 종류를 이어 누르면 되돌리기·로그에서 한 번으로 묶는다: 체력 · 보호막 0.5초(HP_MERGE_MS, 숫자 패드 입력 · 보호막 없애기는 묶지 않음), 토큰 3초(MERGE_MS), FP 3초(FP_MERGE_MS).
+  - 같은 종류를 이어 누르면 되돌리기·로그에서 한 번으로 묶는다: 체력 · 보호막 0.75초(HP_MERGE_MS, 숫자 패드 입력 · 보호막 없애기는 묶지 않음), 토큰 3초(MERGE_MS), FP 3초(FP_MERGE_MS).
     같은 종류 = 같은 플레이어의 체력(피해·회복 합쳐서 한 줄: −500, +100 → 피해 −400) / FP(1P·2P 함께 한 줄, 결과값 표시) / 같은 토큰.
   - 특성 마크: 탭하면 밝게(ON)/어둡게(OFF). 강조 효과는 은은하게(움직이는 효과 금지).
     린·이제벨·이오몽·CMYK는 게임 시작부터 특성 ON 고정(탭해도 안 꺼짐).
@@ -140,7 +141,7 @@
 
  ■ 로그 (Digimon Memory Checker 로그와 같은 구성)
   - GAME LOG 창: 머리줄에 보고 있는 로그 이름 · 1P(캐릭터) VS 2P(캐릭터). 시각 | 1P·2P와 캐릭터 이름 + 색 태그(묶인 입력은 누른 값 나열) | 결과값. 1P 파랑 / 2P 분홍.
-  - 로그 이름 = 게임 시작 시각(월일시분). 새 게임 때 자동 보관(최근 10개), 탭으로 보기.
+  - 로그 이름 = 게임 시작 시각(월일시분). 새 게임 때 자동 보관(최근 10개, 시작 줄만 있는 게임은 보관하지 않음), 탭으로 보기.
   - 로그 이름을 1초 누르면 그 게임의 마지막 상황을 불러와 이어하기.
   - 되돌리기한 행동의 로그 줄은 바로 지우지 않고 흐리게(취소선 + '되돌림') 남김.
     다음에 새 기록(피해·FP·토큰·턴 등 무엇이든)이 생기면 그때 되돌린 줄이 모두 지워짐.
@@ -213,10 +214,10 @@
   /* 글꼴은 모두 앱에 포함(assets/fonts/) → 인터넷 없이 바로 그려지고, 늦게 받은 글꼴로 바뀌며 화면이 출렁이지 않음.
      한글 글꼴은 이 파일에서 화면에 나올 수 있는 글자만(주석 제외) 남긴 것 (app/make-fonts.py가 빌드 때마다 다시 만듦). 라이선스: SIL OFL 1.1
      font-display: block → 기본 글꼴로 먼저 그렸다가 바꾸지 않음 (파일이 없으면 바로 기본 글꼴) */
-  @font-face { font-family: "Black Han Sans"; font-weight: 400; font-display: block; src: url(assets/fonts/BlackHanSans-400.woff2?v=756e0712) format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 400; font-display: block; src: url(assets/fonts/IBMPlexSansKR-400.woff2?v=4af1cceb) format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 600; font-display: block; src: url(assets/fonts/IBMPlexSansKR-600.woff2?v=10af72b1) format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 700; font-display: block; src: url(assets/fonts/IBMPlexSansKR-700.woff2?v=b4068d2d) format("woff2"); }
+  @font-face { font-family: "Black Han Sans"; font-weight: 400; font-display: block; src: url(assets/fonts/BlackHanSans-400.woff2?v=a423cb2e) format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 400; font-display: block; src: url(assets/fonts/IBMPlexSansKR-400.woff2?v=8df34aac) format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 600; font-display: block; src: url(assets/fonts/IBMPlexSansKR-600.woff2?v=8bb93cde) format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 700; font-display: block; src: url(assets/fonts/IBMPlexSansKR-700.woff2?v=28c48f3b) format("woff2"); }
   @font-face { font-family: "Chakra Petch"; font-weight: 500; font-display: block;
     src: url(assets/fonts/ChakraPetch-500.woff2) format("woff2"), url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkebIl1R5_F.woff2) format("woff2"); }
   @font-face { font-family: "Chakra Petch"; font-weight: 600; font-display: block;
@@ -1069,11 +1070,11 @@
   /* 하단: 특성 마크 · 토큰 (FP 아래까지 전체 폭) */
   .extras {
     display: grid;
-    grid-template-columns: calc(27 * var(--u)) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) calc(27 * var(--u)); /* 2P 대칭: 토큰 | 특성 */
     gap: calc(1.4 * var(--u));
     height: calc(28 * var(--u));
   }
-  .side.p2 .extras { grid-template-columns: minmax(0, 1fr) calc(27 * var(--u)); }
+  .extras.tfirst { grid-template-columns: calc(27 * var(--u)) minmax(0, 1fr); } /* 1P · 2P 동일: 특성 | 토큰 */
   /* 특성만 있는 캐릭터: 데미지 칸 가운데 줄에 맞춤 */
   .extras.solo { grid-template-columns: minmax(0, 1fr) max(46px, calc(12 * var(--u))); }
   .side.p2 .extras.solo { grid-template-columns: max(46px, calc(12 * var(--u))) minmax(0, 1fr); }
@@ -1361,7 +1362,7 @@
   .sdbtn .t { position: relative; font-family: var(--font-display); font-size: calc(3.6 * var(--u)); font-size: 18cqmin; line-height: 1; color: var(--bg); }
 
   .turnbtn {
-    /* 폭 고정: 턴 숫자가 두 자리가 되거나 SUDDEN으로 바뀌어도 버튼 크기가 같음 */
+    /* 폭 고정: 턴 숫자가 두 자리가 되거나 S.D로 바뀌어도 버튼 크기가 같음 */
     /* 누르기 쉽게 가운데 열 폭 전체 · 위아래 여유 */
     width: calc(24 * var(--u));
     display: flex;
@@ -1374,8 +1375,8 @@
   }
   .turnbtn:active { background: var(--surface-2); }
   .turnbtn .lbl { font-family: var(--font-num); font-weight: 700; font-size: max(11px, calc(2.2 * var(--u))); letter-spacing: .14em; color: var(--muted); }
-  .turnbtn .num { font-size: max(14px, calc(4.6 * var(--u))); line-height: 1; color: var(--lumen); }
-  .turnbtn.sd .lbl { color: var(--lumen); }
+  .turnbtn .num, .turnbtn.sd .lbl { font-size: max(14px, calc(4.6 * var(--u))); line-height: 1; color: var(--lumen); } /* S.D = 턴 숫자와 같은 크기 */
+  .turnbtn.sd .lbl { letter-spacing: .02em; }
 
   .toast {
     position: absolute;
@@ -1606,33 +1607,21 @@
     touch-action: none;
   }
   .ldel span { position: relative; }
-  /* 1초 누르는 버튼(NEW GAME · ALL DELETE · CLEAR LOG) 표시: 오른쪽 위 작은 점(글자색, 반투명) */
-  #tb-reselect::after, .ldel::after {
-    content: '';
-    position: absolute;
-    top: max(3px, calc(.9 * var(--u)));
-    right: max(3px, calc(.9 * var(--u)));
-    width: max(3px, calc(.7 * var(--u)));
-    height: max(3px, calc(.7 * var(--u)));
-    border-radius: 50%;
-    background: currentColor;
-    opacity: .4;
-  }
-  /* 두 번 누르는 NEW GAME(툴바 · 전적 창) 표시: 왼쪽 위 작은 점 2개(글자색, 반투명, 둘째 점 = 그림자) */
+  /* 누르는 방법 표시(글자색, 반투명): 1초 누르는 버튼(NEW GAME · ALL DELETE · CLEAR LOG) = 오른쪽 위 좌우로 길쭉한 점,
+     두 번 누르는 NEW GAME(툴바 · 전적 창) = 왼쪽 위 작은 점 2개(둘째 점 = 그림자). 둘의 폭은 같음 */
   .dbl { position: relative; }
-  .dbl::before {
+  #tb-reselect::after, .ldel::after, .dbl::before {
     --d: max(3px, calc(.7 * var(--u)));
     content: '';
     position: absolute;
     top: max(3px, calc(.9 * var(--u)));
-    left: max(3px, calc(.9 * var(--u)));
-    width: var(--d);
     height: var(--d);
-    border-radius: 50%;
+    border-radius: var(--d);
     background: currentColor;
-    box-shadow: calc(var(--d) * 1.8) 0 0 currentColor;
     opacity: .4;
   }
+  #tb-reselect::after, .ldel::after { right: max(3px, calc(.9 * var(--u))); width: calc(var(--d) * 2.8); }
+  .dbl::before { left: max(3px, calc(.9 * var(--u))); width: var(--d); box-shadow: calc(var(--d) * 1.8) 0 0 currentColor; }
   .lexp { min-height: 32px; padding: .5em 1.2em; border-radius: calc(1 * var(--u)); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); font-family: var(--font-num); font-weight: 700; font-size: max(11px, calc(2.6 * var(--u))); letter-spacing: .06em; color: var(--lumen); }
   .lexp:active { background: var(--surface-3); }
   .ldel .fill { position: absolute; inset: 0; background: currentColor; opacity: .4; /* 1초 누르기 진행 막대 = 글자색 */ transform: scaleX(0); transform-origin: left center; }
@@ -1655,6 +1644,7 @@
   .setbody { touch-action: none; overflow-y: auto; padding: calc(2.4 * var(--u)) 2.4cqw; display: grid; gap: calc(2.4 * var(--u)); align-content: start; }
   .setrow { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; }
   .setrow b, .mtime b { display: block; font-size: max(13px, calc(3.6 * var(--u))); }
+  .setrow b small { margin-left: .8em; font-size: max(11px, calc(2.8 * var(--u))); font-weight: 400; color: var(--muted); }
   .stepper { display: flex; align-items: center; gap: calc(1.4 * var(--u)); flex: none; }
   .stepper .dbtn { width: max(44px, calc(11 * var(--u))); height: max(44px, calc(11 * var(--u))); }
   .stepper .num { font-size: max(16px, calc(5.4 * var(--u))); min-width: 3.4em; text-align: center; }
@@ -1695,6 +1685,8 @@
   .setsec { display: grid; gap: calc(1.6 * var(--u)); }
   .setsec + .setsec { padding-top: calc(2.4 * var(--u)); border-top: 1px solid var(--line); }
   .setsec.setrow { display: flex; }
+  .setrow.two { justify-content: flex-start; }
+  .setrow.two > span { min-width: 7.5em; font-size: max(12px, calc(3 * var(--u))); }
   .setsec .follow { margin-top: calc(1.2 * var(--u)); } /* 줄 없이 이어지는 항목(로그 비율 고정)은 조금 띄움 */ /* 한 줄 항목(설명 | ON/OFF)은 좌우 배치 그대로 */
   /* 경기 시간: [설명 | − 30분 +] / [20·25·30분 | 남은 경기 시간] — 남은 시간은 '30분' 바로 아래 가운데 */
   .mtime { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 2cqw; }
@@ -2035,10 +2027,10 @@
   const HAND_COLORS = ['#4DA3FF', '#3DCB8A', '#FFD23F', '#FF9838', '#FF4D4D'];
   const MIN_EMPTY_SLOTS = 3; // 선택 화면에 항상 남겨 둘 빈 칸 수 (추가 캐릭터 자리)
   const ROSTER_ROWS = 4;     // 역삼각형 줄 수 (캐릭터가 늘면 윗줄이 길어짐)
-  // 이 시간 안에 같은 종류로 이어 누르면 기록/되돌리기에서 한 번으로 묶음: 체력 0.5초, 토큰 3초, FP(1P·2P 함께) 3초
+  // 이 시간 안에 같은 종류로 이어 누르면 기록/되돌리기에서 한 번으로 묶음: 체력 0.75초, 토큰 3초, FP(1P·2P 함께) 3초
   // (체력 숫자 패드로 넣은 값은 묶지 않음)
   const MERGE_MS = 3000;     // 토큰 (기본값)
-  const HP_MERGE_MS = 500;
+  const HP_MERGE_MS = 750;
   const FP_MERGE_MS = 3000;
 
   // 글자용 캐릭터 색: 어두운 칸(--surface-2) 위에서 대비 4.6:1이 안 되는 고유색만 흰색을 조금씩 섞어 밝게 (빛 · 테두리는 고유색 그대로)
@@ -2126,13 +2118,14 @@
   // → 나중에 캐릭터를 목록 중간에 추가해도 저장된 게임·로그가 다른 캐릭터로 바뀌지 않음
   const normChar = (x) => (typeof x === 'number' ? (CHARACTERS[x] ? CHARACTERS[x].id : null) : (CHAR_BY_ID[x] ? x : null));
 
-  // 데미지/회복 버튼 (4칸 × 2줄, 1P 기준 왼쪽→오른쪽). 2P는 각 줄을 뒤집어 1P와 좌우 대칭
-  const QUICK = [-600, -500, -400, -300, +200, +100, -100, -200];
-  const quickOrder = (i) => (i === 0 ? QUICK : [...QUICK.slice(0, 4).reverse(), ...QUICK.slice(4).reverse()]);
+  // 데미지/회복 버튼 (4칸 × 2줄, 1P 기준 왼쪽→오른쪽). 2P는 각 줄을 뒤집어 1P와 좌우 대칭 (설정의 2P 배치가 동일이면 1P 순서 그대로)
+  const QUICK = [-600, -500, -400, -300, +200, +100, -200, -100];
+  const quickOrder = (i) => (i === 0 || state.same2.hp ? QUICK : [...QUICK.slice(0, 4).reverse(), ...QUICK.slice(4).reverse()]);
   const MATCH_SECONDS = 30 * 60;
   const ROUND_SECONDS = 10;            // 가운데 카운트다운 기본값 (10초 / 30초 중 고름: state.roundSeconds)
   const roundSec = () => (state.roundSeconds === 30 ? 30 : ROUND_SECONDS);
   const SUDDEN_DEATH_HP = 1000;
+  const SUDDEN_DEATH_TURNS = 3; // 서든데스 턴 상한 (3턴이 끝나면 남은 체력으로 승패)
   const BURST_MS = 1600;       // 체력 옆 합계를 보여 주는 시간 (합치는 기준은 체력 묶음과 같은 HP_MERGE_MS)
   const STORE_KEY = 'lumencalc.v6';
   const LOG_ARCHIVE_MAX = 10;   // 새 게임 때 자동 보관하는 지난 로그 수
@@ -2141,7 +2134,7 @@
   // 버전·빌드 날짜는 APK를 빌드할 때만 올림 (빌드마다 끝자리 +1, 캐릭터 정식 추가 때 가운데 자리 +1)
   // 버전 탭의 '버그 제보 · 건의 사항' 링크 (APK에서는 Capacitor가 바깥 주소를 시스템 브라우저로 엶)
   const FEEDBACK_URL = 'https://forms.gle/ThJPMxAxXwBPvzcq5';
-  const APP = { name: '루멘 카운터', author: '취룡', version: '1.2.1', build: '2026-12-19' };
+  const APP = { name: '루멘 카운터', author: '취룡', version: '1.2.2', build: '2026-12-27' };
 
   // ================= 아이콘 =================
   const I = {
@@ -2222,14 +2215,17 @@
   // ================= state =================
   const freshPlayer = () => ({ char: null, hp: DEFAULT_HP, maxHp: DEFAULT_HP, shield: 0, fp: 0, trait: false, counts: [0, 0], stance: null, sel: null, spent: false, hpTokenUsed: false, memo: [] });
   const ROTS = [0, 90, 180, 270]; // 설정의 화면 회전 (시계 방향)
-  // 설정의 보호막 버튼: OFF · ON · 일부 ON(무영 · 핀프 · 부쿠키만). 켜진 캐릭터는 −600 → 보호막 +200, −500 → 보호막 없애기
-  const SHIELD_MODES = ['off', 'on', 'some'];
-  const SHIELD_LABEL = { off: 'OFF', on: 'ON', some: '일부 ON' };
-  const SHIELD_SOME = ['muyoung', 'finf', 'bukuki'];
+  // 설정의 보호막 버튼: OFF · 일부 ON(핀프 · 무영 · 부쿠키만) · ON. 켜진 캐릭터는 −600 → 보호막 +200, −500 → 보호막 없애기
+  const SHIELD_MODES = ['off', 'some', 'on'];
+  const SHIELD_LABEL = { off: 'OFF', some: '일부 ON', on: 'ON' };
+  const SHIELD_SOME = ['finf', 'muyoung', 'bukuki'];
   const SHIELD_ADD = 200;
   const shieldBtnsOn = (p) => state.shieldBtns === 'on' || (state.shieldBtns === 'some' && SHIELD_SOME.includes(p.char));
   // 키메라 편린 메모: 목록에 있는 캐릭터 id만, 중복 없이, 최대 9명 (저장 · 불러온 파일 값 정리)
   const cleanMemo = (m) => (Array.isArray(m) ? [...new Set(m.filter((id) => typeof id === 'string' && CHAR_BY_ID[id]))].slice(0, 9) : []);
+  // 설정의 2P 배치: 데미지 · 회복 버튼 / 특성을 1P와 대칭(false, 기본) 또는 동일(true)
+  const SAME2 = [['hp', '데미지 · 회복'], ['trait', '특성']];
+  const cleanSame2 = (m) => Object.fromEntries(SAME2.map(([k]) => [k, !!(m && m[k] === true)]));
   const freshState = () => ({
     screen: 'select', turn: 1, sudden: false,
     matchSeconds: MATCH_SECONDS,
@@ -2241,7 +2237,8 @@
     rot: 0, // 화면 회전(시계 방향 0 · 90 · 180 · 270°, 기본 방향에 더함): 테이블의 다른 쪽에서 보거나 폰을 반대로 눕혀 쓸 때
     artPick: {}, // 캐릭터별 그림 선택 { id: { body: 1|2, face: 1|2 } } (없으면 1번)
     names: false, // 캐릭터 선택 화면의 칸에 이름 표시 (제목 SELECT YOUR CHARACTER를 눌러 켜고 끔)
-    shieldBtns: 'off', // 설정의 보호막 버튼: 'off' · 'on'(모든 캐릭터) · 'some'(SHIELD_SOME만) → −600 · −500 자리에 보호막 +200 · 보호막 없애기
+    shieldBtns: 'off', // 설정의 보호막 버튼: 'off' · 'some'(SHIELD_SOME만) · 'on'(모든 캐릭터) → −600 · −500 자리에 보호막 +200 · 보호막 없애기
+    same2: cleanSame2(), // 설정의 2P 배치 { hp, trait }: true = 1P와 같은 순서, false = 좌우 대칭
   });
   let state = freshState();
   try {
@@ -2251,6 +2248,7 @@
     if (saved && !ROTS.includes(saved.rot)) state.rot = saved.flip ? 180 : 0; // 예전 '화면 뒤집기' ON = 180° (없거나 잘못된 값은 기본)
     delete state.flip;
     if (!SHIELD_MODES.includes(state.shieldBtns)) state.shieldBtns = 'off';
+    state.same2 = cleanSame2(state.same2);
   } catch (e) {}
   // 저장된 캐릭터 값 정리 (예전 번호 → id). 목록에서 빠진 캐릭터면 선택 화면으로
   {
@@ -2289,9 +2287,12 @@
       turn: state.turn, sudden: state.sudden, matchSeconds: state.matchSeconds, timerLeft: timeLeft(),
     };
   }
-  // 지금 로그를 보관함으로 (마지막 상황 함께)
+  // 시작 줄('게임 시작' · '턴 1 시작' · '로그 불러오기')과 되돌린 줄만 있는 로그 = 아무것도 하지 않은 게임
+  const FIRST_TURN = '턴 1 시작';
+  const logPlayed = (log) => log.some((r) => !r.undone && !['start', 'undo'].includes(r.kind) && r.text !== FIRST_TURN);
+  // 지금 로그를 보관함으로 (마지막 상황 함께). 아무것도 하지 않은 게임은 보관하지 않음
   function archiveCurrent() {
-    if (state.log.length) {
+    if (logPlayed(state.log)) {
       state.logArchive.push({ name: state.logName || fmtArchiveName(new Date()), entries: state.log.slice(), endedAt: Date.now(), snap: state.lastGame || null });
       while (state.logArchive.length > LOG_ARCHIVE_MAX) state.logArchive.shift();
     }
@@ -2394,6 +2395,10 @@
     const ch = side != null && state.players[side] ? state.players[side].char : null;
     state.log.unshift({ t: Date.now(), turn: state.turn, side, ch, text, value, kind, hid: actionHid });
     if (state.log.length > 300) state.log.pop();
+  }
+  // 턴 줄: '턴 2 시작' · '서든데스 턴 1로 되돌림'
+  function addTurnLog(back = false) {
+    addLog(null, `${state.sudden ? '서든데스 ' : ''}턴 ${state.turn}${back ? '로 되돌림' : ' 시작'}`, null, 'turn');
   }
   // 같은 key의 입력이 ms(기본 MERGE_MS) 안에 이어지면 되돌리기 지점을 새로 만들지 않음 → true 반환
   function record(key, label, ms = MERGE_MS) {
@@ -2528,6 +2533,7 @@
     };
     // 보호막 버튼이 켜진 캐릭터: −600 자리 = 보호막 +200, −500 자리 = 보호막 없애기
     const sh = shieldBtnsOn(p);
+    const traitFirst = i === 0 || state.same2.trait; // 특성 마크가 토큰 왼쪽 (2P 대칭이면 오른쪽)
     const quick = quickOrder(i).map((v) => (sh && v === -600
       ? `<button class="q shield num chamfer" data-a="shield" data-p="${i}" data-v="${SHIELD_ADD}" aria-label="보호막 +${SHIELD_ADD}">${qLabel(SHIELD_ADD)}</button>`
       : sh && v === -500
@@ -2551,12 +2557,12 @@
         <div class="ctrl">
           ${i === 0 ? `<div class="quick">${quick}</div>${fpHtml(i)}` : `${fpHtml(i)}<div class="quick">${quick}</div>`}
         </div>
-        <div class="extras${c.counter ? '' : ' solo'}">
-          ${i === 1 ? counterHtml(i, c) : ''}
+        <div class="extras${c.counter ? (traitFirst ? ' tfirst' : '') : ' solo'}">
+          ${traitFirst ? '' : counterHtml(i, c)}
           <button class="trait" id="trait${i}" style="--cc:${c.color}" data-a="trait" data-p="${i}" aria-pressed="false" aria-label="${i + 1}P ${esc(c.trait)} 켜기/끄기">
             <span class="mark dia"><span class="art dia"><span class="spark">${I.spark}</span>${artImg(c, 'trait')}</span></span>
           </button>
-          ${i === 0 ? counterHtml(i, c) : ''}
+          ${traitFirst ? counterHtml(i, c) : ''}
         </div>
       </div>`;
   }
@@ -2845,6 +2851,8 @@
     bsh.style.width = hpPct(Math.min(sh, room), max) + '%';
     bsho.style.width = hpPct(sh - room, max) + '%';
   }
+  // 배치 · 그림 설정이 바뀌었을 때: 게임 중이면 골격을 다시 만듦
+  const rebuildGame = () => { if (state.screen === 'game') buildGame(); };
   function updateGame() {
     state.players.forEach((p, i) => {
       const c = charOf(p);
@@ -2898,7 +2906,7 @@
     renderHpPop();
 
     setText(g$('turnNum'), state.turn);
-    setText(g$('turnLbl'), state.sudden ? 'SUDDEN' : 'TURN');
+    setText(g$('turnLbl'), state.sudden ? 'S.D' : 'TURN');
     g$('turnBtn').classList.toggle('sd', state.sudden);
     setProp(g$('sdBtn'), 'hidden', !bothKo());
     setProp(g$('tb-undo'), 'disabled', !state.history.length);
@@ -3139,16 +3147,38 @@
     setProp(el, 'hidden', !ui.logOpen);
     setProp(dock, 'hidden', !docked);
     if (!ui.logOpen) htmlCache.delete(el);
-    if (!docked) htmlCache.delete(dock);
     if (!ui.logOpen && !docked) return;
     if (ui.logOpen) setHtml(el, logPanelHtml()); // 내용이 바뀔 때만 다시 그림 (스크롤 위치·길게 누르기 유지)
-    if (docked) setHtml(dock, logDockHtml());
+    if (docked) updateDock(dock);
   }
   // 아래에 붙인 로그: 이번 게임의 로그 줄만 (로그 이름 탭·머리줄·TXT EXPORT·ALL DELETE 없음)
-  function logDockHtml() {
+  // 아래 로그: 줄 요소를 기록마다 기억해 두고 새 줄 · 바뀐 줄만 고침 (300줄이 쌓여도 누를 때마다 전부 다시 그리지 않음)
+  const dockRows = new Map(); // 기록 → { html, el }
+  function updateDock(dock) {
     const g = currentLogGame();
-    const rows = g.entries.map((r) => logRowHtml(r, g.chars)).join('');
-    return `<div class="logpanel"><div class="llist">${rows || '<div class="lempty">아직 기록이 없어요.</div>'}</div></div>`;
+    setHtml(dock, '<div class="logpanel"><div class="llist"><div class="lempty">아직 기록이 없어요.</div></div></div>');
+    const list = dock.querySelector('.llist');
+    const [empty] = list.children; // 늘 첫 칸, 기록이 있으면 숨김
+    setProp(empty, 'hidden', g.entries.length > 0);
+    let changed = false;
+    const live = new Set(g.entries);
+    dockRows.forEach((row, r) => { if (!live.has(r)) { row.el.remove(); dockRows.delete(r); changed = true; } });
+    let at = empty;
+    g.entries.forEach((r) => {
+      const html = logRowHtml(r, g.chars);
+      let row = dockRows.get(r);
+      if (!row || row.html !== html) {
+        const t = document.createElement('template');
+        t.innerHTML = html;
+        const el = t.content.firstElementChild;
+        if (row) row.el.replaceWith(el);
+        dockRows.set(r, row = { html, el });
+        changed = true;
+      }
+      if (at.nextElementSibling !== row.el) at.after(row.el);
+      at = row.el;
+    });
+    if (changed) list.scrollTop = 0; // 새 기록이 생기면 맨 위(최신)로
   }
   function logPanelHtml() {
     const arcs = state.logArchive;
@@ -3378,35 +3408,41 @@
   // 확인 창 (되돌릴 수 없는 일 전에): 취소 + 고르는 버튼들. btns = [[글자, 'ok' | 'warn', 설명, fn], …] (설명은 버튼 위에 한 줄씩)
   function askChoice(title, text, btns) { ui.confirm = { title, text, btns }; }
   const askConfirm = (title, text, ok, fn) => askChoice(title, text, [[ok, 'ok', '', fn]]);
+  // 로그 · 전적 사용법: 창 이름 옆 ? 와 설정 > 사용법이 같은 글을 씀
+  const LOG_HELP = [
+    '로그 이름: 누르기 = 그 게임 보기 · 1초 누르기 = 그 게임의 마지막 상황에서 이어하기',
+    '자동 보관: 새 게임을 시작하거나 앱을 다시 열 때 · 최근 10게임 (시작만 한 게임은 제외)',
+    `이어 누르기: 한 줄로 합치기 · 체력과 보호막 ${HP_MERGE_MS / 1000}초 · 토큰 ${MERGE_MS / 1000}초 · FP ${FP_MERGE_MS / 1000}초 안 (숫자 패드 입력은 따로)`,
+    '되돌림: UNDO로 되돌린 기록 (흐리게 표시)',
+    'RECORD: 이 로그의 1P · 2P로 전적 메모 열기',
+    'TXT EXPORT: 모든 로그를 파일로 저장',
+    'TXT IMPORT: 저장한 파일 불러오기 (지금 있는 로그를 모두 덮어쓰기)',
+    'ALL DELETE: 1초 누르기 = 모든 로그 삭제'];
+  const REC_HELP = [
+    '나 · 상대: 누르기 = 캐릭터 고르기 · ⇄ = 자리 바꾸기',
+    '승 · 패: 누르기 = 바로 저장',
+    '무효: 기록 탭에만 저장 (승률 제외)',
+    '부전승 · 부전패: 캐릭터 없이 저장 (승률 제외)',
+    '날짜별 · 캐릭터별: 줄 누르기 = 자세히 보기',
+    '캐릭터별 탭: 다시 누르기 = 판수순 ↔ 승률순',
+    '✕: 빠르게 두 번 누르기 = 그 기록 삭제',
+    'CLEAR LOG: 1초 누르기 = 기록 줄만 삭제 (승패 · 승률은 유지)',
+    'ALL DELETE: 1초 누르기 = 모든 전적 삭제',
+    'TXT EXPORT: 모든 전적을 파일로 저장',
+    'TXT IMPORT: 저장한 파일 불러오기 (덮어쓰기 또는 합치기)',
+    'ANALYSIS: 전적 분석',
+    'NEW GAME: 빠르게 두 번 누르기 = 캐릭터 선택으로'];
   // 창 이름 옆 ? 의 간단한 사용법: 설정 > 사용법과 같은 "항목: 설명" 형식. 분석 기준 상수(ANAL_*)가 뒤에 있어 누를 때 만듦
   const panelHelp = (v) => ({
-    log: ['GAME LOG', [
-      '로그 이름: 누르면 그 게임 보기',
-      '로그 이름 1초 누르기: 그 게임의 마지막 상황을 불러와 이어하기',
-      '자동 보관: 새 게임 · 앱 다시 열기 때 최근 10게임',
-      '이어 누르기: 한 줄로 묶여요 (체력 · 보호막 함께 0.5초 · 토큰 · FP 3초 · 숫자 패드는 따로)',
-      '되돌림: 되돌린 기록은 흐리게 남아요',
-      'RECORD: 이 로그의 1P · 2P로 전적 메모',
-      'TXT EXPORT · IMPORT: 파일로 저장 · 불러오기 (불러오면 지금 로그는 바뀌어요)',
-      'ALL DELETE: 1초 누르기 = 모든 로그 삭제']],
-    rec: ['RECORD', [
-      '나 · 상대: 캐릭터 고르기 · ⇄ = 자리 바꾸기',
-      '승 · 패: 누르면 바로 저장',
-      '부전승 · 부전패 · 무효: 승률에는 안 들어가요 (무효는 기록 탭에만)',
-      '기록 · 날짜별 · 캐릭터별: 줄을 누르면 자세히 · 캐릭터별 다시 누르기 = 판수순 ↔ 승률순',
-      '✕: 빠르게 두 번 = 그 기록 삭제',
-      'CLEAR LOG: 1초 누르기 = 기록 줄만 정리 (승패 · 승률은 정리된 기록으로 남아요)',
-      'ALL DELETE: 1초 누르기 = 모든 전적 삭제',
-      'TXT EXPORT · IMPORT: 파일로 저장 · 불러오기 (덮어쓰기 · 합치기)',
-      'ANALYSIS: 전적 분석',
-      'NEW GAME: 빠르게 두 번 = 캐릭터 선택으로']],
+    log: ['GAME LOG', LOG_HELP],
+    rec: ['RECORD', REC_HELP],
     anal: ['ANALYSIS', [
-      '두상: 그 캐릭터만 보기 (ALL = 전체)',
+      '두상: 누르기 = 그 캐릭터만 보기 (ALL = 전체)',
       '집계: 승 · 패만 (무효 · 부전승 · 부전패 제외)',
       `최고 승률: ${ANAL_MIN}판 이상인 캐릭터 중에서 (없으면 전체)`,
-      `상성: ${ANAL_MIN}판 이상 만난 상대만 · 전체 ${ANAL_NEED}판부터 보여요`,
+      `많이 만난 상대 · 상성: 전체 ${ANAL_NEED}판부터 표시 (상성은 ${ANAL_MIN}판 이상 만난 상대만)`,
       `날짜별 승률: 최근 ${ANAL_DAYS}일`,
-      '정리된 기록: 판수 · 승률 · 날짜별 · 상대 정보에만 들어가요 (최근 흐름 · 연승 제외)']],
+      '정리된 기록: 판수 · 승률 · 날짜별 · 상대 정보에만 포함 (최근 흐름 · 연승 제외)']],
   })[v];
   function renderConfirm() {
     const el = $('confirm'), c = ui.confirm;
@@ -3489,73 +3525,67 @@
   }
 
   // 사용법: "항목: 설명" 한 줄씩 (앞부분은 굵게). 한 줄에 한 가지, 짧게. 캐릭터별 특성·토큰 규칙은 넣지 않음
-  //   표기: 누르기 · 빠르게 두 번 · 1초 누르기(버튼 오른쪽 위 점) · 길게 누르기(0.55초)
+  //   문체: 명사형으로 끝냄('~해요' 쓰지 않음). 조작은 '동작 = 결과', 여러 개면 ' · '로 나열, 보충은 괄호
+  //   동작: 누르기 · 빠르게 두 번 누르기 · 1초 누르기(버튼 오른쪽 위 길쭉한 점) · 길게 누르기(0.55초)
   const HELP = [
     ['상단 메뉴', [
-      'NEW GAME: 빠르게 두 번 = 캐릭터 선택으로 · 1초 누르기 = 같은 캐릭터로 다시 시작',
+      'NEW GAME: 빠르게 두 번 누르기 = 캐릭터 선택으로 · 1초 누르기 = 같은 캐릭터로 다시 시작',
       'UNDO: 마지막 행동 취소',
       'LOG: 게임 기록',
       'SETTING: 설정 · 일러스트 · 사용법 · 버전',
-      '오른쪽 위 점: 1초 눌러야 실행되는 버튼',
-      '왼쪽 위 점 2개: 빠르게 두 번 눌러야 실행되는 버튼']],
+      '왼쪽 위 점 2개: 빠르게 두 번 누르는 버튼',
+      '오른쪽 위 길쭉한 점: 1초 누르는 버튼']],
     ['캐릭터 선택', [
-      '캐릭터 칸: 처음 고른 캐릭터가 1P, 다음이 2P',
-      '고른 캐릭터 · 아래 반신: 누르면 그쪽 선택 취소',
-      '이름 옆 1st / 2nd (울프 · 레브): 누르면 1특성 ⇄ 2특성 (전적 나 · 상대 칸도 같아요)',
-      '↻: 1P · 2P 선택 모두 취소',
-      'GAME START: 둘 다 고르면 시작',
-      'SELECT YOUR CHARACTER: 캐릭터 이름 표시 켜기 · 끄기',
-      'LIMITATION: 이번 시즌 종제한 · 금지 · 에라타 (두상 = 그 캐릭터 목록)',
+      '캐릭터 칸: 처음 고른 캐릭터가 1P · 다음이 2P',
+      '고른 캐릭터 · 아래 반신: 누르기 = 그쪽 선택 취소',
+      '이름 옆 1st / 2nd: 누르기 = 1특성 ↔ 2특성 (울프 · 레브 · 전적의 나 · 상대 칸도 같음)',
+      '초기화 버튼(둥근 화살표): 1P · 2P 선택 모두 취소',
+      'GAME START: 게임 시작 (둘 다 고르면 표시)',
+      'SELECT YOUR CHARACTER: 누르기 = 캐릭터 이름 표시 켜기 / 끄기',
+      'LIMITATION: 이번 시즌 종제한 · 금지 · 에라타 (두상 누르기 = 그 캐릭터만)',
       'RECORD: 전적 메모']],
     ['체력', [
-      '빨간 · 초록 버튼: 피해 · 회복',
-      '체력 숫자: 숫자 패드 (입력 × 100 · 데미지 / 회복 / 보호막 · 추가 입력 / 입력 확인)',
-      '보호막: 체력 옆 청회색 숫자 · 체력 막대에도 표시 · 피해를 먼저 막아요 · 누르면 보호막 없애기',
-      '연달아 누르기: 체력 옆에 합계 표시',
+      '빨간 버튼 · 초록 버튼: 피해 · 회복',
+      '체력 숫자: 누르기 = 숫자 패드 (입력한 수 × 100만큼 데미지 / 회복 / 보호막)',
+      '추가 입력 · 입력 확인: 넣고 계속 입력 · 넣고 닫기',
+      '보호막: 체력 옆 청회색 숫자 (피해를 먼저 막음) · 누르기 = 보호막 없애기',
+      '이어 누르기: 체력 옆에 합계 표시',
       '이름 옆 마름모: 지금 체력의 최대 손패',
-      '서든데스: 양쪽 체력이 0이면 가운데에 나타나요 · 누르면 양쪽 체력 1000 · FP 0']],
+      `서든데스: 누르기 = 양쪽 체력 ${SUDDEN_DEATH_HP} · FP 0 · 턴 1부터 ${SUDDEN_DEATH_TURNS}턴까지 (양쪽 체력이 0이면 가운데에 표시)`]],
     ['FP · 특성 · 토큰', [
-      '+ · −: FP 1씩',
-      'FP 숫자: 누르면 0 · 빠르게 두 번 또는 1초 누르기 = FP 창',
-      'FP 버튼: FP 창 (열면 양쪽 FP 0 · 숫자 키로 입력 · + / − 부호 · C 지우기)',
-      '특성 마크: ON · OFF',
-      '토큰 + · −: 개수 조절',
-      '키메라 편린 숫자: 기술을 쓴 캐릭터 메모 (편린보다 많이 고르면 편린도 늘어요)']],
+      'FP + / −: 1씩 조절',
+      'FP 숫자: 누르기 = 0 · 빠르게 두 번 또는 1초 누르기 = FP 창',
+      'FP 버튼: 누르기 = FP 창 (양쪽 FP는 0부터 시작)',
+      'FP 창: 숫자 키로 입력 · + / − = 부호 · C = 지우기 · 가운데 ✕ = 닫기',
+      '특성 마크: 누르기 = 켜기 / 끄기',
+      '토큰 + / −: 1씩 조절',
+      '키메라 편린 숫자: 누르기 = 기술을 쓴 캐릭터 메모 (편린보다 많이 고르면 편린도 증가)']],
     ['타이머 · 턴', [
-      '가운데 마름모: 카운트다운 시작 · 처음으로',
-      '10 · 30: 카운트다운 길이',
-      '경기 시간: 누르면 시작 · 일시정지 · 길게 누르면 처음으로',
-      'TURN: 누르면 +1 · 길게 누르면 −1']],
+      '가운데 마름모: 누르기 = 카운트다운 시작 · 다시 누르기 = 처음으로',
+      '10 · 30: 카운트다운 길이 (초)',
+      '경기 시간: 누르기 = 시작 / 일시정지 · 길게 누르기 = 처음으로',
+      'TURN: 누르기 = +1 · 길게 누르기 = −1']],
     ['로그', [
       '?: 로그 창 사용법',
-      '로그 이름: 누르면 그 게임 보기',
-      '로그 이름 1초 누르기: 그 게임의 마지막 상황을 불러와 이어하기',
-      '자동 보관: 새 게임 · 앱 다시 열기 때 최근 10게임',
-      '이어 누르기: 한 줄로 묶여요 (체력 · 보호막 함께 0.5초 · 토큰 · FP 3초 · 숫자 패드는 따로)',
-      'TXT EXPORT · IMPORT: 파일로 저장 · 불러오기 (불러오면 지금 로그는 바뀌어요)',
-      'ALL DELETE: 1초 누르기 = 모든 로그 삭제',
-      '아래 로그: 펼친 폴드폰 · 태블릿 · 화면 회전 90° / 270°에서 게임 화면 아래에 보여요']],
+      ...LOG_HELP,
+      '아래 로그: 게임 화면 아래에 로그 표시 (펼친 폴드폰 · 태블릿 · 화면 회전 90° / 270°)']],
     ['전적 메모', [
       '?: RECORD · ANALYSIS 창 사용법',
-      '나 · 상대: 캐릭터 고르기 · ⇄ = 자리 바꾸기',
-      '승 · 패: 누르면 바로 저장',
-      '부전승 · 부전패 · 무효: 승률에는 안 들어가요',
-      '기록 · 날짜별 · 캐릭터별: 줄을 누르면 자세히 · 캐릭터별 다시 누르기 = 판수순 ↔ 승률순',
-      '✕: 빠르게 두 번 = 그 기록 삭제',
-      'CLEAR LOG: 1초 누르기 = 기록 줄만 정리 (승패 · 승률은 남아요)',
-      'ALL DELETE: 1초 누르기 = 모든 전적 삭제',
-      'TXT EXPORT · IMPORT: 파일로 저장 · 불러오기 (덮어쓰기 · 합치기)',
-      'ANALYSIS: 전적 분석']],
+      ...REC_HELP]],
     ['SETTING', [
-      'APP INSTALL: 웹 버전을 홈 화면에 설치 (설치할 수 있는 브라우저에서만)',
       '경기 시간: 바꾸면 바로 적용',
       '화면 회전: 기본 · 90° · 180° · 270°',
-      '보호막 버튼: ON이면 −600 · −500 자리에 보호막 +200 · ✕(보호막 없애기) (일부 ON = 무영 · 핀프 · 부쿠키만)',
-      '아래 로그 비율 · 고정: 펼친 폴드폰 · 태블릿',
-      '전적 기록 수 제한: 넘치면 오래된 기록부터 정리 (승패 · 승률은 남아요)',
-      '일러스트: 캐릭터마다 반신 · 두상 고르기']],
+      '보호막 버튼: −600 · −500 자리를 보호막 +200 · ✕(보호막 없애기)로 변경 (일부 ON = 핀프 · 무영 · 부쿠키만)',
+      '2P 배치: 데미지 · 회복 버튼 / 특성을 1P와 좌우 대칭 또는 동일하게 배치',
+      '아래 로그 비율 · 고정: 아래 로그 크기 조절 (펼친 폴드폰 · 태블릿)',
+      '전적 기록 수 제한: 넘치면 오래된 기록 줄부터 삭제 (승패 · 승률은 유지)',
+      '일러스트: 캐릭터마다 반신 · 두상 고르기',
+      'APP INSTALL: 웹 버전을 홈 화면에 설치 (설치할 수 있는 브라우저에서만 표시)']],
   ];
   const helpItem = (t) => { const k = t.indexOf(': '); return k < 0 ? esc(t) : `<b>${esc(t.slice(0, k))}</b> ${esc(t.slice(k + 2))}`; };
+  // 설정의 고르기 버튼 묶음: list = [[값, 글자], …], cur = 지금 값
+  const presets = (act, list, cur, attrs = '', label = '') => `<div class="presets">${list.map(([v, t]) =>
+    `<button class="chamfer${v === cur ? ' on' : ''}" data-a="${act}" data-set="${v}"${attrs} aria-pressed="${v === cur}"${label ? ` aria-label="${label} ${t}"` : ''}>${t}</button>`).join('')}</div>`;
   function renderSettings() {
     const el = $('settings');
     setProp(el, 'hidden', !ui.settingsOpen);
@@ -3572,19 +3602,21 @@
             <span class="num"><output>${mins}</output>분</span>
             <button class="dbtn" data-a="mtime" data-v="1" aria-label="경기 시간 1분 늘리기">${I.plus}</button>
           </div>
-          <div class="presets">${[20, 25, 30].map((m) => `<button class="chamfer${m === mins ? ' on' : ''}" data-a="mtime" data-set="${m}">${m}분</button>`).join('')}</div>
+          ${presets('mtime', [20, 25, 30].map((m) => [m, `${m}분`]), mins)}
           <div class="remain"><span>남은 경기 시간</span><b class="num">${fmtClock(timeLeft())}</b></div>
         </section>
         <section class="setsec"><div class="setrow"><div><b>화면 회전</b></div></div>
-          <div class="presets">${ROTS.map((r) => `<button class="chamfer${r === state.rot ? ' on' : ''}" data-a="rot" data-set="${r}" aria-pressed="${r === state.rot}">${r ? `${r}°` : '기본'}</button>`).join('')}</div></section>
-        <section class="setsec"><div class="setrow"><div><b>보호막 버튼</b></div></div>
-          <div class="presets">${SHIELD_MODES.map((m) => `<button class="chamfer${m === state.shieldBtns ? ' on' : ''}" data-a="shieldbtns" data-set="${m}" aria-pressed="${m === state.shieldBtns}">${SHIELD_LABEL[m]}</button>`).join('')}</div></section>
-        <section class="setsec"><div class="setrow"><div><b>전적 기록 수 제한</b></div></div>
-          <div class="presets">${REC_LIMITS.map((n) => `<button class="chamfer${n === rec.limit ? ' on' : ''}" data-a="reclimit" data-set="${n}">${n ? `${n}개` : '무제한'}</button>`).join('')}</div></section>
+          ${presets('rot', ROTS.map((r) => [r, r ? `${r}°` : '기본']), state.rot)}</section>
+        <section class="setsec"><div class="setrow"><div><b>보호막 버튼<small>일부 ON: ${SHIELD_SOME.map(baseName).join(' · ')}</small></b></div></div>
+          ${presets('shieldbtns', SHIELD_MODES.map((m) => [m, SHIELD_LABEL[m]]), state.shieldBtns)}</section>
+        <section class="setsec"><div class="setrow"><div><b>2P 배치</b></div></div>
+          ${SAME2.map(([k, t]) => `<div class="setrow two"><span>${t}</span>${presets('same2', [[0, '대칭'], [1, '동일']], Number(state.same2[k]), ` data-k="${k}"`, `2P ${t} 배치`)}</div>`).join('')}</section>
         ${splitMode() === 'sq' ? `<section class="setsec"><div class="setrow"><div><b>아래 로그 비율</b></div></div>
-          <div class="presets">${DOCK_SIZES.map((t, k) => `<button class="chamfer${k === (state.dockSize || 0) ? ' on' : ''}" data-a="dock" data-set="${k}">${t}</button>`).join('')}</div>
+          ${presets('dock', DOCK_SIZES.map((t, k) => [k, t]), state.dockSize || 0)}
           <div class="setrow follow"><div><b>로그 비율 고정</b></div>
           <button class="switch chamfer${state.dockLock ? ' on' : ''}" data-a="docklock" aria-pressed="${!!state.dockLock}">${state.dockLock ? 'ON' : 'OFF'}</button></div></section>` : ''}
+        <section class="setsec"><div class="setrow"><div><b>전적 기록 수 제한</b></div></div>
+          ${presets('reclimit', REC_LIMITS.map((n) => [n, n ? `${n}개` : '무제한']), rec.limit)}</section>
       </div>` : tab === 'chars' ? `
       <div class="setbody chars">
         ${CHAR_ORDER.map((c) => `<div class="charrow">
@@ -4117,7 +4149,7 @@
     ui.toast = '';
     const [a, b] = state.players;
     addLog(null, `게임 시작 · ${charOf(a).name} vs ${charOf(b).name}`, [a.hp, b.hp], 'start');
-    addLog(null, '턴 1 시작', null, 'turn');
+    addTurnLog();
     show();
     requestWakeLock();
   }
@@ -4138,7 +4170,7 @@
     show();
   }
 
-  // 체력 바꾸기 (데미지 · 회복 버튼, 체력 숫자 패드). 피해·회복은 한 묶음: HP_MERGE_MS(0.5초) 안에 이어 누르면 합친 값 한 줄
+  // 체력 바꾸기 (데미지 · 회복 버튼, 체력 숫자 패드). 피해·회복은 한 묶음: HP_MERGE_MS(0.75초) 안에 이어 누르면 합친 값 한 줄
   // (−500, +100 → 피해 −400). pad = 숫자 패드로 넣은 값 → 앞뒤 어느 입력과도 묶지 않고 늘 새 줄 · 새 되돌리기 지점
   // 피해는 보호막이 먼저 막고 남은 만큼 체력에서 뺌. 로그 · 합계 표시의 값 = 보호막 + 체력에서 빠진 양
   function changeHp(i, d, pad) {
@@ -4157,14 +4189,14 @@
     autoToken(i, beforeHp);
     const now = Date.now();
     const b = ui.burst[i];
-    // 합계: hp = 체력 변화, ab = 보호막이 막은 피해. 로그 묶음과 같은 기준(0.5초)으로 합침
+    // 합계: hp = 체력 변화, ab = 보호막이 막은 피해. 로그 묶음과 같은 기준(0.75초)으로 합침
     ui.burst[i] = b && now - b.t < HP_MERGE_MS ? { hp: b.hp + dHp, ab: b.ab + absorb, t: now } : { hp: dHp, ab: absorb, t: now };
     clearTimeout(burstTimers[i]);
     burstTimers[i] = setTimeout(refresh, BURST_MS + 20);
   }
 
   // 보호막 바꾸기. how: 'btn' = 보호막 +200 버튼 · 'pad' = 숫자 패드 · 'off' = 없애기
-  // 보호막 +200은 체력 버튼과 같은 묶음(0.5초): +200 · +200 · −100 → 보호막 +300 한 줄. 숫자 패드 · 없애기는 늘 새 줄
+  // 보호막 +200은 체력 버튼과 같은 묶음(0.75초): +200 · +200 · −100 → 보호막 +300 한 줄. 숫자 패드 · 없애기는 늘 새 줄
   function changeShield(i, d, how) {
     const p = state.players[i];
     const cur = p.shield || 0, next = Math.max(0, cur + d);
@@ -4232,8 +4264,10 @@
     hp(i, v) { changeHp(i, Number(v), false); },
     shield(i, v) { changeShield(i, Number(v), 'btn'); },
     shieldoff(i) { changeShield(i, -(state.players[i].shield || 0), 'off'); },
+    // 설정의 2P 배치 (게임 중이면 칸을 다시 만듦)
+    same2(_, __, d) { if (d.k in state.same2) state.same2[d.k] = d.set === '1'; rebuildGame(); },
     // 설정의 보호막 버튼 (게임 중이면 데미지 버튼을 다시 만듦)
-    shieldbtns(_, __, d) { if (SHIELD_MODES.includes(d.set)) state.shieldBtns = d.set; if (state.screen === 'game') buildGame(); },
+    shieldbtns(_, __, d) { if (SHIELD_MODES.includes(d.set)) state.shieldBtns = d.set; rebuildGame(); },
     // FP는 1P·2P 한 묶음: 3초 안이면 양쪽 입력이 한 줄 (로그는 결과값 "FP 1P +3 · 2P −2", 되돌리기도 한 번)
     fp(i, v) {
       const merged = record('fp', 'FP', FP_MERGE_MS);
@@ -4421,22 +4455,24 @@
       // 빛의 루멘 중에도 하나를 선언할 수 있음 (루멘은 유지)
       addLog(i, st.label, p.stance === v ? 'ON' : 'OFF', ''); // 빛의 루멘과 상관없이 가디언/어쌔신/팔라딘
     },
-    // 서든데스 버튼: 양쪽 체력 1000 · FP 0 (되돌리기 가능)
+    // 서든데스 버튼: 양쪽 체력 SUDDEN_DEATH_HP · FP 0, 턴은 새 게임처럼 1부터 (되돌리기 가능)
     sudden() {
       if (!bothKo()) return;
       snapshot('서든데스');
       state.players.forEach((p, i) => { const before = p.hp; p.hp = SUDDEN_DEATH_HP; p.fp = 0; autoTrait(i, before); });
-      state.sudden = true;
+      Object.assign(state, { sudden: true, turn: 1 });
       ui.burst = [null, null];
       addLog(null, `서든데스 → 양쪽 체력 ${SUDDEN_DEATH_HP} · FP 0`, null, 'turn');
+      addTurnLog();
       buzz(40);
     },
     turn(_, v) {
       const d = Number(v || 1);
       if (state.turn + d < 1) return;
+      if (state.sudden && d > 0 && state.turn >= SUDDEN_DEATH_TURNS) return;
       snapshot('턴');
       state.turn += d;
-      addLog(null, d > 0 ? `턴 ${state.turn} 시작` : `턴 ${state.turn}로 되돌림`, null, 'turn');
+      addTurnLog(d < 0);
     },
     turnDown() { actions.turn(null, -1); },
     // 카운트다운: 멈춰 있으면 시작, 도는 중이거나 끝난 뒤(0) 탭하면 처음으로 돌아가 멈춤. 0이 되면 5초 뒤 저절로 처음으로
@@ -4504,7 +4540,7 @@
     artpick(_, v, d) {
       state.artPick = { ...state.artPick, [d.id]: { ...(state.artPick || {})[d.id], [d.kind]: Number(d.set) } };
       ui.artPop = null;
-      if (state.screen === 'game') buildGame(); // 계산기 이름표 그림을 바꾸려고 골격을 다시 만듦
+      rebuildGame(); // 계산기 이름표 그림을 바꾸려고 골격을 다시 만듦
     },
     rot(_, v, d) { state.rot = Number(d.set) || 0; applyView(); fitDirty = true; },
     // APP INSTALL: 브라우저의 설치 창 (한 번 쓰면 다시 쓸 수 없어 비움 → 취소하면 브라우저가 다시 허락할 때 버튼이 다시 보임) / 아이폰은 안내
