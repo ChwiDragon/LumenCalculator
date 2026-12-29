@@ -2134,7 +2134,7 @@
   // 버전·빌드 날짜는 APK를 빌드할 때만 올림 (빌드마다 끝자리 +1, 캐릭터 정식 추가 때 가운데 자리 +1)
   // 버전 탭의 '버그 제보 · 건의 사항' 링크 (APK에서는 Capacitor가 바깥 주소를 시스템 브라우저로 엶)
   const FEEDBACK_URL = 'https://forms.gle/ThJPMxAxXwBPvzcq5';
-  const APP = { name: '루멘 카운터', author: '취룡', version: '1.2.2', build: '2026-12-27' };
+  const APP = { name: '루멘 카운터', author: '취룡', version: '1.2.3', build: '2026-12-29' };
 
   // ================= 아이콘 =================
   const I = {
@@ -2349,6 +2349,14 @@
     if (htmlCache.get(el) === html) return;
     el.innerHTML = html;
     htmlCache.set(el, html);
+  }
+  // 열려 있는 창을 다시 그릴 때 스크롤 되는 칸(sel)의 자리를 그대로 둠. 새로 연 창은 처음 자리부터
+  function setHtmlKeep(el, html, sel) {
+    const old = htmlCache.has(el) && htmlCache.get(el) !== html && el.querySelector(sel);
+    const at = old && [old.scrollLeft, old.scrollTop];
+    setHtml(el, html);
+    const box = at && el.querySelector(sel);
+    if (box) box.scrollTo(...at);
   }
   // 값이 바뀔 때만 DOM에 씀 (매 탭마다 모든 칸을 다시 쓰지 않도록)
   const setText = (el, v) => { v = String(v); if (el.textContent !== v) el.textContent = v; };
@@ -2945,7 +2953,7 @@
         : `<div class="lgroup err"><span class="lk">에라타</span>${chip(x.errata)}</div>`);
     const faces = chars.map((c) => `<button class="lface${c === sel ? ' on' : ''}" style="--cc:${c.color};--ct:${c.tcolor}" data-a="limitsel" data-v="${c.id}" aria-label="${esc(c.name)} 제한 보기">
         <span class="facering dia">${faceArt(c, false, 'art dia')}</span><b>${esc(c.name)}</b></button>`).join('');
-    setHtml(el, `
+    setHtmlKeep(el, `
       <header><b>LIMITATION<small>${LIMIT_SEASON} 시즌 카드 제한</small></b><button class="lclose" data-a="limit" aria-label="닫기">✕</button></header>
       <div class="limitbody">
         <p class="llegend"><span class="lgroup"><span class="lk">택1</span>종제한 : 같은 묶음 중 1장만 투입 가능</span>
@@ -2957,7 +2965,7 @@
             <h4>${esc(sel.name)}</h4>
             ${LIMITS[sel.id].map(line).join('')}
           </section>` : '<p class="lpick">캐릭터 두상을 누르면 그 캐릭터의 제한 목록이 나와요</p>'}</div>
-      </div>`);
+      </div>`, '.lfaces');
   }
   // 일러스트 고르기 창 (설정 > 일러스트의 반신/두상 버튼): 그 캐릭터의 1번 … artCount번 미리보기 중 하나를 누르면 바로 적용하고 닫힘
   function renderArtPop() {
@@ -3148,7 +3156,7 @@
     setProp(dock, 'hidden', !docked);
     if (!ui.logOpen) htmlCache.delete(el);
     if (!ui.logOpen && !docked) return;
-    if (ui.logOpen) setHtml(el, logPanelHtml()); // 내용이 바뀔 때만 다시 그림 (스크롤 위치·길게 누르기 유지)
+    if (ui.logOpen) setHtmlKeep(el, logPanelHtml(), '.ltabs'); // 내용이 바뀔 때만 다시 그림 (스크롤 위치·길게 누르기 유지)
     if (docked) updateDock(dock);
   }
   // 아래에 붙인 로그: 이번 게임의 로그 줄만 (로그 이름 탭·머리줄·TXT EXPORT·ALL DELETE 없음)
@@ -3594,7 +3602,7 @@
     const mins = Math.round(state.matchSeconds / 60);
     const tab = ui.settingsTab;
     const body = tab === 'settings' ? `
-      <div class="setbody">
+      <div class="setbody" data-tab="settings">
         <section class="setsec mtime">
           <div><b>경기 시간</b></div>
           <div class="stepper">
@@ -3618,7 +3626,7 @@
         <section class="setsec"><div class="setrow"><div><b>전적 기록 수 제한</b></div></div>
           ${presets('reclimit', REC_LIMITS.map((n) => [n, n ? `${n}개` : '무제한']), rec.limit)}</section>
       </div>` : tab === 'chars' ? `
-      <div class="setbody chars">
+      <div class="setbody chars" data-tab="chars">
         ${CHAR_ORDER.map((c) => `<div class="charrow">
           <div class="facering dia">${faceArt(c, false, 'art dia')}</div>
           <b>${nameH(c.id)}</b>
@@ -3629,7 +3637,7 @@
             <span>${KIND_LABEL[k]}</span><b class="num">${artPick(c.id, k)}번</b></button>`)).join('')}
         </div>`).join('')}
       </div>` : tab === 'about' ? `
-      <div class="setbody about">
+      <div class="setbody about" data-tab="about">
         <div class="brand"><span class="mk dia"></span><div><b>${esc(APP.name)}</b><small>오프라인 대전용 체력 · 토큰 계산기</small></div></div>
         <dl>
           <div><dt>버전</dt><dd class="num">${esc(APP.version)}</dd></div>
@@ -3640,8 +3648,8 @@
         <p class="note">루멘콘덴서는 야오니코믹이 개발하고 대원미디어가 유통하는 카드게임이에요. 이 앱은 플레이를 돕기 위해 만든 비공식 도구예요.</p>
         <p class="note">캐릭터 일러스트의 저작권은 야오니코믹에 있으며, 허락을 받아 사용했어요. 무단 복제 · 배포를 금지해요.</p>
       </div>` : `
-      <div class="setbody help">${HELP.map(([h, items]) => `<section><h4>${h}</h4><ul>${items.map((t) => `<li>${helpItem(t)}</li>`).join('')}</ul></section>`).join('')}</div>`;
-    setHtml(el, `
+      <div class="setbody help" data-tab="help">${HELP.map(([h, items]) => `<section><h4>${h}</h4><ul>${items.map((t) => `<li>${helpItem(t)}</li>`).join('')}</ul></section>`).join('')}</div>`;
+    setHtmlKeep(el, `
       <header>
         <nav class="tabs">
           <button class="${tab === 'settings' ? 'on' : ''}" data-a="stab" data-v="settings">설정</button>
@@ -3651,7 +3659,7 @@
         </nav>
         <span class="hright">${canInstall() ? '<button class="hbtn anbtn" data-a="install" aria-label="홈 화면에 앱으로 설치">APP INSTALL</button>' : ''}<button class="lclose" data-a="settings" aria-label="닫기">✕</button></span>
       </header>
-      ${body}`);
+      ${body}`, `.setbody[data-tab="${tab}"]`);
   }
 
   // ================= 전적 메모 (RECORD) =================
@@ -3893,7 +3901,7 @@
     const sig = `${recRev}|${ui.anal.who}`;
     if (sig === analSig) return;
     analSig = sig;
-    setHtml(el, analHtml());
+    setHtmlKeep(el, analHtml(), '.afaces');
   }
   let analSig = null;
   function analHtml() {
