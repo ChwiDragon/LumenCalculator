@@ -1,4 +1,4 @@
-"""캐릭터 그림 앱 아이콘 만들기 (릴리즈 APK·AAB 전용, build-apk.ps1 / build-aab.ps1 이 실행)
+"""캐릭터 그림 앱 아이콘 만들기 (릴리즈 APK·AAB 전용, build-apk.ps1 이 실행)
 
   원본  : assets/icon/app-icon.webp (또는 .png) — 정사각형 그림. assets/ 라 GitHub에 올라가지 않음
   결과  : app/android/app/src/art/res/  (git에 올리지 않음)

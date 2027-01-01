@@ -1,4 +1,4 @@
-"""캐릭터 그림 용량 줄이기 (build-apk.ps1 / build-aab.ps1 / build-site.py 가 빌드 때마다 실행)
+"""캐릭터 그림 용량 줄이기 (build-apk.ps1 / build-site.py 가 빌드 때마다 실행)
 
   대상  : assets/characters/*.webp|png|jpg  (git에 올리지 않음)
   1) 중복 : 추가 일러스트({id}_{종류}2, 3 …)가 1번({id}_{종류})과 똑같은 파일이면 지움

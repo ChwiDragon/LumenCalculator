@@ -1,4 +1,4 @@
-// lumencalc.html의 주요 흐름을 화면 없는 크롬에서 눌러 보는 검사 (build-apk.ps1 · build-aab.ps1이 빌드 전에 실행)
+// lumencalc.html의 주요 흐름을 화면 없는 크롬에서 눌러 보는 검사 (build-apk.ps1이 빌드 전에 실행)
 //   실행: node app/selfcheck.mjs   (Node 22 이상, 크롬 필요. 크롬 위치가 다르면 환경 변수 CHROME)
 //   임시 프로필을 쓰므로 평소 쓰는 크롬 · 저장된 기록과는 상관없음
 import assert from 'node:assert/strict';
@@ -67,13 +67,14 @@ async function openPage() {
     newGame: () => { tap('#tb-reselect'); tap('#tb-reselect'); },
     hp: () => text('#hp0') + '/' + text('#hp1'),
     // 전적 TXT를 고른 것처럼 → 확인 창이 열림
-    pickFile: async (rows) => {
+    pickFile: (rows) => pickText('#record', 'LUMENCOUNTER-DATA ' + JSON.stringify({ v: 2, type: 'record', rows, base: {} })),
+    pickText: async (panel, txt) => {
       const open = HTMLInputElement.prototype.click;
       HTMLInputElement.prototype.click = () => {};
-      tap('#record [data-a=logimport]');
+      tap(panel + ' [data-a=logimport]');
       HTMLInputElement.prototype.click = open;
       const inp = document.querySelector('input[type=file]'), d = new DataTransfer();
-      d.items.add(new File(['LUMENCOUNTER-DATA ' + JSON.stringify({ v: 2, type: 'record', rows, base: {} })], 'a.txt'));
+      d.items.add(new File([txt], 'a.txt'));
       inp.files = d.files;
       inp.dispatchEvent(new Event('change'));
       await sleep(150);
@@ -225,6 +226,53 @@ try {
     await sleep(300);
     return [...out, src()];
   })()`), ['wolf2_body.webp', 'wolf_body2.webp']);
+  await check('로그 11게임 내보내기 → 불러오기 → 이어하기 (턴이 깨진 파일은 이어하기 안 됨)', q.run(`(async () => {
+    let txt = '';
+    window.LumenNative = { saveText: (_, t) => { txt = t; } };
+    for (let g = 1; g <= 11; g++) { newGame(); play('nia', 'root'); for (let k = 0; k < g; k++) tap('${HP1}'); }
+    tap('[data-a=turn]');
+    const was = hp();
+    tap('#game [data-a=log]'); tap('#log [data-a=logexport]');
+    delete window.LumenNative;
+    const load = async (t) => { await pickText('#log', t); tap('#confirm [data-a=cfok]'); await hold('#log .ltab[data-v="9"]'); return !document.querySelector('#game').hidden; };
+    const ok = [await load(txt), hp() === was, text('#game [data-a=turn]').trim()];
+    tap('#game [data-a=log]');
+    return [txt.includes('게임 11개'), JSON.parse(txt.split('LUMENCOUNTER-DATA ')[1]).games.length, ...ok, await load(txt.replaceAll('"turn":2', '"turn":"2"'))];
+  })()`), [true, 11, true, true, 'TURN2', false]);
+  await check('아래 로그: 폴드폰 · 태블릿은 늘, 일반 폰은 돌렸을 때만 · 보이면 비율 설정도 있음', (async () => {
+    const out = {};
+    for (const [name, width, height] of [['갤럭시 탭 16:10', 1280, 800], ['갤럭시 탭 5:3', 1007, 601], ['아이패드 미니', 1133, 744], ['아이패드 미니 사파리', 1133, 650], ['폴드', 749, 674],
+      ['폰', 780, 360], ['폰 16:9', 640, 360], ['아이폰 SE 사파리 세로', 375, 553], ['폰 세로 + 키보드', 412, 500]]) {
+      await q.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+      await sleep(150);
+      out[name] = await q.run(`(() => {
+        if (document.querySelector('#settings').hidden) { tap('[data-a=settings]'); tap('[data-a=stab][data-v=settings]'); }
+        const at = (r) => { tap('#settings [data-a=rot][data-set="' + r + '"]'); return +('split' in document.querySelector('.app').dataset) + '' + +!!document.querySelector('#settings [data-a=dock]'); };
+        const r = at(90); return at(0) + ' ' + r;
+      })()`);
+    }
+    await q.send('Emulation.setDeviceMetricsOverride', { width: 800, height: 370, deviceScaleFactor: 1, mobile: true });
+    await sleep(150);
+    return out; // [기본] [90°], 각각 아래 로그 · 설정
+  })(), { '갤럭시 탭 16:10': '11 11', '갤럭시 탭 5:3': '11 11', '아이패드 미니': '11 11', '아이패드 미니 사파리': '11 11', '폴드': '11 11', '폰': '00 11', '폰 16:9': '00 11', '아이폰 SE 사파리 세로': '00 11', '폰 세로 + 키보드': '00 11' });
+  await check('접기 · 펴기에 바로 반응 (신호를 놓쳐도) · 아래 로그 없음은 설정에서만', (async () => {
+    const size = async (width, height) => { await q.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true }); await sleep(300); };
+    const dock = () => q.run(`!document.querySelector('#logdock').hidden`);
+    await q.run(`tap('#settings [data-a=settings]'); newGame(); play('nia', 'root'); 0`);
+    const out = [];
+    await size(749, 674); out.push(await dock());
+    await size(840, 360); out.push(await dock());
+    await size(749, 674); out.push(await dock());
+    await q.run(`delete document.querySelector('.app').dataset.split; document.querySelector('#logdock').hidden = true; dispatchEvent(new Event('resize')); sleep(200)`);
+    out.push(await q.run(`document.querySelector('.app').dataset.split`));
+    const taps = await q.run(`[1, 2, 3, 4].map(() => { tap('#logdock .llist'); return document.querySelector('.app').dataset.dock; }).join('')`);
+    await q.run(`tap('[data-a=settings]'); tap('#settings [data-a=dock][data-set="3"]'); 0`);
+    const off = [await dock(), await q.run(`document.querySelector('#game').clientHeight === document.querySelector('.app').clientHeight && [...document.querySelectorAll('#settings [data-a=dock]')].at(-1).textContent`)];
+    await q.run(`tap('#settings [data-a=dock][data-set="0"]'); 0`);
+    const on = await dock();
+    await size(800, 370);
+    return [...out, taps, ...off, on];
+  })(), [true, false, true, 'sq', '1201', false, '없음', true]);
   await check('업데이트 노트 맨 위 = 지금 버전', q.run(`(() => {
     tap('[data-a=stab][data-v=about]'); tap('[data-a=notes]');
     return document.querySelector('.vnotes h4').firstChild.data === text('.about dd');

@@ -1,12 +1,13 @@
 // 루멘 카운터 웹(GitHub Pages) 서비스 워커: 홈 화면에 설치(PWA)한 뒤 인터넷 없이도 열리게 함.
 // - 화면(HTML)은 인터넷이 되면 늘 새로 받음(업데이트가 바로 반영) → 안 되면 저장해 둔 것으로 엶.
 // - 나머지(아이콘·글꼴 등)는 저장해 둔 것을 먼저 쓰고, 없으면 받아서 저장.
+// - LumenCounter 사이트에서는 app/build-site.py가 PRECACHE를 그림 · 글꼴까지 모든 파일로 바꿈 (첫 방문 · 업데이트 직후에도 오프라인에서 그림이 나오게).
 // 등록은 lumencalc.html 맨 아래에서 (APK·아티팩트에서는 등록하지 않음).
 const CACHE = 'lumencalc-v1';
 const PRECACHE = ['./', 'index.html', 'lumencalc.html', 'manifest.webmanifest', 'pwa/icon-192.png', 'pwa/icon-512.png', 'pwa/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

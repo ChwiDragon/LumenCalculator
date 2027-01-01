@@ -42,7 +42,7 @@
     크기 기준(container)은 이 여백을 뺀 .screen → APK에서 시스템 바가 있어도 비율이 맞음.
 
  ■ APK 체크리스트 (Digimon Memory Checker APK와 같은 구성)
-  - Capacitor WebView에 이 파일을 index.html로, assets/ 폴더도 같이 넣는다 (app/build-apk.ps1 · build-aab.ps1이 복사 · 빌드까지).
+  - Capacitor WebView에 이 파일을 index.html로, assets/ 폴더도 같이 넣는다 (app/build-apk.ps1이 복사 · 빌드까지).
   - 가로 고정(위 참고), 화면 꺼짐 방지: JS Wake Lock + MainActivity에 FLAG_KEEP_SCREEN_ON 권장.
   - 진동(navigator.vibrate) 사용 → VIBRATE 권한.
   - 저장은 localStorage 키 'lumencalc.v6'(상태 JSON, 되돌리기 기록은 제외) + 'lumencalc.records.v1'(전적 메모). WebView의 DOM Storage 켜기.
@@ -155,10 +155,10 @@
     아니면 그날 판을 모두 더함. 지금 정리된 기록이 있는 날짜도 건너뜀 · 정리된 승패는 중복을 알 수 없어 더하지 않음).
     손상된 값(정리된 승패 · 기록 줄 · 로그 줄 · 마지막 상황)은 걸러냄. 파일 고르기는 input type=file(APK는 Capacitor의 파일 선택 창).
   - 앱을 다시 열면: 진행 중이던 게임은 로그에 보관하고 캐릭터 선택부터 시작(1P·2P 선택도 비움).
-  - 회전한 앱이 정사각형에 가깝거나(긴 변 : 짧은 변 ≤ 3 : 2 — 펼친 폴드폰, 4:3 태블릿) 세로로 길 때(화면 회전 90° · 270°)의 계산기 화면에서만:
-    위 = 게임 화면(2 : 1 띠, 정사각형에 가까우면 화면 높이의 60% 이상), 아래 = 이번 게임의 로그 줄만(#logdock, 같은 --u. 탭·머리줄·버튼 없음).
-    (.app[data-split] = 'sq' · 'tall', JS splitMode. 세로로 긴 앱은 경계가 2 : 1 띠로 고정 — 아래 비율 설정 없음)
-    아래 로그를 누르거나 설정의 '아래 로그 비율'(이런 화면에서만 보임)로 경계를 3단계로 바꿈(state.dockSize, 저장됨).
+  - 펼친 폴드폰 · 태블릿(JS SPLIT_MQ: 비율 + 짧은 변 크기), 또는 일반 폰을 돌렸을 때(화면 회전 90° · 270°)의 계산기 화면에서만:
+    위 = 게임 화면(2 : 1 띠, 폴드폰 · 태블릿은 화면 높이의 60% 이상), 아래 = 이번 게임의 로그 줄만(#logdock, 같은 --u. 탭·머리줄·버튼 없음).
+    (.app[data-split] = 'sq' · 'tall', JS splitMode)
+    아래 로그를 누르거나 설정의 '아래 로그 비율'(이런 화면에서만 보임)로 경계를 3단계로 바꿈(state.dockSize, 저장됨). 4번째 '없음'은 설정에서만.
     설정의 '로그 비율 고정' ON(state.dockLock)이면 로그를 눌러도 바뀌지 않음(설정 버튼으로만):
     기본 → 데미지와 토큰·특성 칸 사이가 화면 절반 → 계산기·로그 절반씩.
     설정의 '캐릭터 선택 위치'(정사각형에 가까운 화면에서만 보임) 위쪽(state.pickTop)이면 캐릭터 선택 화면의 마름모 전체가 화면 가운데 선(접히는 선) 위에 놓임.
@@ -216,10 +216,10 @@
   /* 글꼴은 모두 앱에 포함(assets/fonts/) → 인터넷 없이 바로 그려지고, 늦게 받은 글꼴로 바뀌며 화면이 출렁이지 않음.
      한글 글꼴은 이 파일에서 화면에 나올 수 있는 글자만(주석 제외) 남긴 것 (app/make-fonts.py가 빌드 때마다 다시 만듦). 라이선스: SIL OFL 1.1
      font-display: block → 기본 글꼴로 먼저 그렸다가 바꾸지 않음 (파일이 없으면 바로 기본 글꼴) */
-  @font-face { font-family: "Black Han Sans"; font-weight: 400; font-display: block; src: url(assets/fonts/BlackHanSans-400.woff2?v=b603fe35) format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 400; font-display: block; src: url(assets/fonts/IBMPlexSansKR-400.woff2?v=148f3d20) format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 600; font-display: block; src: url(assets/fonts/IBMPlexSansKR-600.woff2?v=50e6721a) format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 700; font-display: block; src: url(assets/fonts/IBMPlexSansKR-700.woff2?v=39e73a93) format("woff2"); }
+  @font-face { font-family: "Black Han Sans"; font-weight: 400; font-display: block; src: url(assets/fonts/BlackHanSans-400.woff2?v=126721a2) format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 400; font-display: block; src: url(assets/fonts/IBMPlexSansKR-400.woff2?v=591ba5cd) format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 600; font-display: block; src: url(assets/fonts/IBMPlexSansKR-600.woff2?v=32ae6c80) format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 700; font-display: block; src: url(assets/fonts/IBMPlexSansKR-700.woff2?v=3341ca2e) format("woff2"); }
   @font-face { font-family: "Chakra Petch"; font-weight: 500; font-display: block;
     src: url(assets/fonts/ChakraPetch-500.woff2) format("woff2"), url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkebIl1R5_F.woff2) format("woff2"); }
   @font-face { font-family: "Chakra Petch"; font-weight: 600; font-display: block;
@@ -1454,24 +1454,27 @@
   }
   /* 아래 로그(#logdock): 회전한 앱의 가로 : 세로가 일반 폰(약 2 : 1)보다 세로로 길 때만 (.app[data-split], JS의 splitMode가 정함)
      위 = 게임 화면(일반 폰과 비슷한 2 : 1 띠), 아래 = 이번 게임의 로그 줄만.
-     sq   = 가로가 조금 더 긴 정사각형에 가까운 앱(긴 변 : 짧은 변 ≤ 3 : 2 — 펼친 폴드폰, 4:3 태블릿): 게임 화면은 높이의 60% 이상, 경계 3단계
-     tall = 세로가 더 긴 앱(화면 회전 90° · 270°): 게임 화면은 2 : 1 띠 그대로, 나머지는 모두 로그
+     sq   = 펼친 폴드폰 · 태블릿(돌려도 같음): 게임 화면은 높이의 60% 이상이되, 가로로 길면 로그가 25%는 남게, 세로로 길면 3 : 2보다 높지 않게
+     tall = 화면 회전 90° · 270°인 일반 폰: 게임 화면은 2 : 1 띠(높이의 40% 이상), 나머지는 모두 로그
+     경계 3단계는 둘 다 같음
      cqw/cqh는 .app 기준(회전해도 앱 기준 가로·세로) */
   .logov .logpanel { height: 100%; } /* 높이 고정 = 전적 · 설정 창과 같게 (위아래 4u) */
   .logdock { display: none; }
-  .app[data-split="sq"] { --game-h: max(50cqw, 60cqh); }
-  /* 아래 로그를 누를 때마다 경계가 3단계로 바뀜 (state.dockSize → .app[data-dock], sq에서만)
+  .app[data-split="sq"] { --game-h: max(min(50cqw, 75cqh), min(60cqh, 66.7cqw)); }
+  /* 아래 로그를 누를 때마다 경계가 3단계로 바뀜 (state.dockSize → .app[data-dock])
      1: 데미지 칸과 토큰·특성 칸 사이가 화면 절반. 그 사이 = 게임 화면 아래에서 31.9u
         (아래 여백 3u + 토큰·특성 줄 28u + 줄 간격 절반 0.9u), u = min(게임 높이/100, 0.45 × 폭/100)
         → 게임 높이 = min(50cqh / 0.681, 50cqh + 14.36cqw)
-     2: 계산기와 로그가 절반씩 */
-  .app[data-split="sq"][data-dock="1"] { --game-h: min(73.42cqh, calc(50cqh + 14.36cqw)); }
-  .app[data-split="sq"][data-dock="2"] { --game-h: 50cqh; }
-  /* 세로로 긴 앱: 게임 화면 내용은 폭으로 크기가 정해져(u = 0.45 × 폭/100) 폭의 절반이면 충분 */
-  .app[data-split="tall"] { --game-h: 50cqw; }
-  .app[data-split] .screen.game { bottom: auto; height: calc(var(--game-h) - var(--safe-t)); }
-  /* 세로로 긴 앱: 캐릭터 선택 화면도 게임 화면과 같은 위쪽 2 : 1 띠 (아래는 비움) */
-  .app[data-split="tall"] .screen.select { bottom: auto; height: calc(var(--game-h) - var(--safe-t)); }
+     2: 계산기와 로그가 절반씩
+     3: 없음(설정에서만) = 아래 로그를 숨기고 게임 화면이 전체 */
+  .app[data-split][data-dock="1"] { --game-h: min(73.42cqh, calc(50cqh + 14.36cqw)); }
+  .app[data-split][data-dock="2"] { --game-h: 50cqh; }
+  /* 돌린 일반 폰: 폭의 절반만 쓰면 좁은 폰에서 데미지 버튼이 눌릴 높이가 안 남음 → 높이의 40%는 줌 */
+  .app[data-split="tall"] { --game-h: max(50cqw, 40cqh); }
+  .app[data-split][data-dock="3"] { --game-h: 100cqh; }
+  .app[data-split]:not([data-dock="3"]) .screen.game { bottom: auto; height: calc(var(--game-h) - var(--safe-t)); }
+  /* 돌린 일반 폰: 캐릭터 선택 화면은 위쪽 2 : 1 띠 (아래는 비움) */
+  .app[data-split="tall"] .screen.select { bottom: auto; height: calc(50cqw - var(--safe-t)); }
   .app[data-split] .logdock {
     position: absolute;
     top: var(--game-h);
@@ -1573,6 +1576,7 @@
     border-left: 3px solid transparent;
     font-size: max(14px, calc(3.7 * var(--u)));
   }
+  .lrow { flex: none; content-visibility: auto; contain-intrinsic-size: auto max(28.75px, calc(7 * var(--u))); } /* 화면 밖의 줄은 배치 계산을 건너뜀 (LOG를 열 때 300줄까지). 높이 = 시각 · 턴 두 줄 */
   .lrow.p1 { background: linear-gradient(to right, color-mix(in srgb, var(--p1) 12%, transparent), var(--surface-2) 60%); border-left-color: color-mix(in srgb, var(--p1) 55%, transparent); }
   .lrow.p2 { background: linear-gradient(to right, color-mix(in srgb, var(--p2) 12%, transparent), var(--surface-2) 60%); border-left-color: color-mix(in srgb, var(--p2) 55%, transparent); }
   .ltime { display: grid; color: var(--muted); font-size: max(12px, calc(3 * var(--u))); line-height: 1.25; }
@@ -2173,8 +2177,13 @@
     ['1.2.4', '2027-01-01', [
       '업데이트 노트 추가 (설정 > 버전)',
       '캐릭터 선택 위치 설정 추가: 중앙 / 위쪽 (펼친 폴드폰 · 태블릿)',
+      '아래 로그: 갤럭시 탭 · 아이패드에서도 표시, 화면을 90° / 270° 돌려도 비율 설정 가능, 없음 추가',
+      '폴드폰을 접거나 펼 때 화면을 바로 맞추도록 개선',
+      'LOG 창 여는 속도 개선',
       'K.O. · 서든데스 표시 개선',
       '버그 수정: 두 사람이 동시에 누르거나 로그를 넘긴 직후에 누르면 입력되지 않던 문제',
+      '버그 수정: 로그를 파일로 저장할 때 가장 오래된 게임이 빠지던 문제',
+      '버그 수정: 웹 버전을 인터넷 없이 열면 그림이 나오지 않던 문제',
       '전적 불러오기 개선 및 버그 수정']],
     ['1.2.3', '2026-12-29', ['버그 수정']],
     ['1.2.2', '2026-12-27', [
@@ -2303,7 +2312,7 @@
     timer: { left: MATCH_SECONDS, since: null },
     players: [freshPlayer(), freshPlayer()],
     history: [], log: [], logArchive: [], logName: null,
-    dockSize: 0, // 펼친 폴드폰의 아래 로그 경계: 0 기본 · 1 데미지/토큰 사이가 화면 절반 · 2 계산기·로그 절반
+    dockSize: 0, // 아래 로그 경계: 0 기본 · 1 데미지/토큰 사이가 화면 절반 · 2 계산기·로그 절반 · 3 없음
     pickTop: false, // 펼친 폴드폰의 캐릭터 선택 위치: true = 화면 가운데 선 위쪽
     dockLock: false, // true면 아래 로그를 눌러도 경계가 바뀌지 않음 (설정의 '로그 비율 고정')
     rot: 0, // 화면 회전(시계 방향 0 · 90 · 180 · 270°, 기본 방향에 더함): 테이블의 다른 쪽에서 보거나 폰을 반대로 눕혀 쓸 때
@@ -3210,8 +3219,11 @@
         <div class="lvalue num">${Array.isArray(x.value) ? `<span class="v1">${esc(x.value[0])}</span><i>/</i><span class="v2">${esc(x.value[1])}</span>` : x.value != null ? esc(x.value) : '—'}</div>
       </div>`;
   }
-  // 정사각형에 가까운 화면(펼친 폴드폰 등): 게임 화면 아래에 로그를 늘 펼쳐 둠 (CSS의 같은 @media 규칙과 짝)
-  const SPLIT_MQ = matchMedia('(min-aspect-ratio: 2/3) and (max-aspect-ratio: 3/2)');
+  // 정사각형에 가까운 화면(펼친 폴드폰 등): 게임 화면 아래에 로그를 늘 펼쳐 둠
+  // ① 긴 변 : 짧은 변 ≤ 3 : 2 (폴드폰 · 4:3 태블릿). 짧은 변 450px 미만은 뺌 = 주소창 · 키보드 때문에 짧아진 일반 폰
+  // ② 태블릿(터치 · 짧은 변 580px 이상)은 9 : 5까지: 갤럭시 탭 16:10 · 5:3, 아이패드 미니, 사파리 주소창이 있는 아이패드. 일반 폰은 짧은 변이 480px 이하
+  const SPLIT_MQ = matchMedia('(min-width: 450px) and (min-height: 450px) and (min-aspect-ratio: 2/3) and (max-aspect-ratio: 3/2), '
+    + '(pointer: coarse) and (min-width: 580px) and (min-height: 580px) and (min-aspect-ratio: 5/9) and (max-aspect-ratio: 9/5)');
   const PORTRAIT_MQ = matchMedia('(orientation: portrait)'); // 세로 뷰포트 = 기본 90° 회전
   // 웹 홈 화면 설치(PWA) — 설정 창 ✕ 옆 APP INSTALL. 브라우저가 설치 창을 띄울 수 있을 때(beforeinstallprompt:
   // 안드로이드 크롬 · 삼성 인터넷 · PC 크롬/엣지)는 그 창을, 아이폰 · 아이패드는 설치 창이 없어 '홈 화면에 추가' 안내를 띄움.
@@ -3224,7 +3236,7 @@
   addEventListener('appinstalled', () => { pwa.evt = null; flashToast('설치 중입니다. 잠시만 기다려주세요.', 2400); refresh(); });
   function renderLog() {
     const el = $('log'), dock = $('logdock');
-    const docked = !!splitMode() && state.screen === 'game';
+    const docked = !!splitMode() && state.dockSize !== 3 && state.screen === 'game';
     setProp(el, 'hidden', !ui.logOpen);
     setProp(dock, 'hidden', !docked);
     if (!ui.logOpen) htmlCache.delete(el);
@@ -3293,10 +3305,10 @@
   // 보관 로그(오래된 것부터) + 지금 로그를 게임별로, 줄은 시간 순서대로.
   // 앱(APK): 안드로이드 '다른 이름으로 저장' 창(MainActivity의 LumenNative.saveText)에서 사용자가 고른 곳에 저장 — 권한 필요 없음.
   // 브라우저: 파일 다운로드.
-  // 내보내기 = 로그 목록의 게임(보관 + 지금), 최근 LOG_ARCHIVE_MAX개. 지금 로그는 그 순간의 상황을 함께 담음
+  // 내보내기 = 로그 목록의 게임(보관 + 지금), 모두. 지금 로그는 그 순간의 상황을 함께 담음
   function exportGames() {
     const cur = state.log.length ? [{ name: state.logName || fmtArchiveName(new Date()), entries: state.log, endedAt: Date.now(), snap: state.screen === 'game' ? gameSnap() : state.lastGame || null }] : [];
-    return [...state.logArchive, ...cur].slice(-LOG_ARCHIVE_MAX);
+    return [...state.logArchive, ...cur];
   }
   function logsToText() {
     const data = exportGames(), games = data.map(archiveLogGame);
@@ -3424,12 +3436,13 @@
     return true;
   };
   // 불러온 게임의 마지막 상황: 캐릭터 값 정리(예전 번호 → id), 모양이 틀리면 없음으로 (불러와도 그 게임 이어하기만 안 됨)
-  //   체력 · FP · 토큰이 숫자가 아니면 이어하기 도중 멈출 수 있어서 함께 검사
+  //   체력 · FP · 토큰 · 턴 · 시간이 숫자가 아니면 이어하기 도중 멈출 수 있어서 함께 검사
   const isNum = (n) => typeof n === 'number' && Number.isFinite(n);
   const okPlayer = (x) => x && typeof x === 'object' && isNum(x.hp) && isNum(x.maxHp) && isNum(x.fp) && (x.shield == null || isNum(x.shield))
     && (x.counts == null || (Array.isArray(x.counts) && x.counts.length === 2 && x.counts.every(isNum)));
   const okSnap = (sn) => {
-    if (!sn || !Array.isArray(sn.players) || sn.players.length !== 2 || !sn.players.every(okPlayer)) return null;
+    if (!sn || !Array.isArray(sn.players) || sn.players.length !== 2 || !sn.players.every(okPlayer)
+      || [sn.turn, sn.timerLeft, sn.matchSeconds].some((n) => n != null && !isNum(n))) return null;
     sn.players.forEach((x) => { x.char = normChar(x.char); });
     return sn;
   };
@@ -3669,7 +3682,7 @@
       '보호막 버튼: −600 · −500 자리를 보호막 +200 · ✕(보호막 없애기)로 변경 (일부 ON = 핀프 · 무영 · 부쿠키만)',
       '2P 배치: 데미지 · 회복 버튼 / 특성을 1P와 좌우 대칭 또는 동일하게 배치',
       '캐릭터 선택 위치: 캐릭터 칸을 화면 중앙 또는 가운데 선 위쪽에 배치 (펼친 폴드폰 · 태블릿)',
-      '아래 로그 비율 · 고정: 아래 로그 크기 조절 (펼친 폴드폰 · 태블릿)',
+      '아래 로그 비율 · 고정: 아래 로그 크기 조절 · 없애기 (폴드폰 · 태블릿 · 화면 회전 90° / 270°)',
       '전적 기록 수 제한: 넘치면 오래된 기록 줄부터 삭제 (승패 · 승률은 유지)',
       '일러스트: 캐릭터마다 반신 · 두상 고르기',
       'APP INSTALL: 웹 버전을 홈 화면에 설치 (설치할 수 있는 브라우저에서만 표시)']],
@@ -3704,8 +3717,8 @@
         <section class="setsec"><div class="setrow"><div><b>2P 배치</b></div></div>
           ${SAME2.map(([k, t]) => `<div class="setrow two"><span>${t}</span>${presets('same2', [[0, '대칭'], [1, '동일']], Number(state.same2[k]), ` data-k="${k}"`, `2P ${t} 배치`)}</div>`).join('')}</section>
         ${splitMode() === 'sq' ? `<section class="setsec"><div class="setrow"><div><b>캐릭터 선택 위치</b></div></div>
-          ${presets('picktop', [[0, '중앙'], [1, '위쪽']], Number(state.pickTop))}</section>
-        <section class="setsec"><div class="setrow"><div><b>아래 로그 비율</b></div></div>
+          ${presets('picktop', [[0, '중앙'], [1, '위쪽']], Number(state.pickTop))}</section>` : ''}
+        ${splitMode() ? `<section class="setsec"><div class="setrow"><div><b>아래 로그 비율</b></div></div>
           ${presets('dock', DOCK_SIZES.map((t, k) => [k, t]), state.dockSize || 0)}
           <div class="setrow follow"><div><b>로그 비율 고정</b></div>
           <button class="switch chamfer${state.dockLock ? ' on' : ''}" data-a="docklock" aria-pressed="${!!state.dockLock}">${state.dockLock ? 'ON' : 'OFF'}</button></div></section>` : ''}
@@ -4202,12 +4215,12 @@
 
   // ================= 화면 전환 =================
   // 아래 로그 경계 단계·화면 회전·이름 표시를 CSS에 알림 (게임 화면 크기가 바뀌므로 숫자 맞춤 전에)
-  const DOCK_SIZES = ['기본', '데미지 · 토큰 사이 절반', '절반씩'];
+  const DOCK_SIZES = ['기본', '데미지 · 토큰 사이 절반', '절반씩', '없음'];
   // 실제 회전 = 기본(뷰포트가 세로면 90°, 가로면 0°) + 설정의 화면 회전. 세로 ↔ 가로가 바뀌면 다시 계산
   const appRot = () => ((PORTRAIT_MQ.matches ? 90 : 0) + state.rot) % 360;
-  // 아래 로그 모드 (회전한 앱 기준): 화면 회전 90° · 270°면 앱이 세로가 더 긺(기본 회전이 뷰포트를 가로로 맞추므로) → 'tall' /
-  // 아니면 앱이 가로가 더 길고, 정사각형에 가까우면(뷰포트 2/3 ~ 3/2) 'sq', 일반 가로 폰이면 '' 없음
-  const splitMode = () => (state.rot % 180 ? 'tall' : SPLIT_MQ.matches ? 'sq' : '');
+  // 아래 로그 모드: 폴드폰 · 태블릿이면 회전과 상관없이 'sq' / 일반 폰은 화면 회전 90° · 270°일 때만 'tall'
+  // (기본 회전이 뷰포트를 가로로 맞추므로 앱이 세로로 긺), 아니면 '' 없음
+  const splitMode = () => (SPLIT_MQ.matches ? 'sq' : state.rot % 180 ? 'tall' : '');
   const applyView = () => {
     const app = $('app');
     app.dataset.dock = String(state.dockSize || 0);
@@ -4229,10 +4242,13 @@
   // 화면 크기가 바뀌면(회전·시스템 바 변화) 숫자 맞춤을 다시 계산
   let resizeTimer = null;
   const refit = () => { fitDirty = true; if (state.screen === 'game') updateGame(); };
-  addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(refit, 120); });
-  // 폴드폰을 펴거나 접으면 아래 로그를 붙이거나 뗌
-  SPLIT_MQ.addEventListener('change', () => { applyView(); renderOverlays(); refit(); }); // 설정의 '아래 로그 비율'도 함께
-  PORTRAIT_MQ.addEventListener('change', () => { applyView(); refit(); }); // 폰을 세로 ↔ 가로로 돌리면 회전 각도도 다시
+  // 폴드폰을 펴거나 접으면 · 폰을 세로 ↔ 가로로 돌리면: 회전 각도, 아래 로그, 설정의 '아래 로그 비율'도 다시
+  const relayout = () => { applyView(); renderOverlays(); refit(); };
+  SPLIT_MQ.addEventListener('change', relayout);
+  PORTRAIT_MQ.addEventListener('change', relayout);
+  // 접는 동안 화면이 꺼져 위 신호를 놓쳐도 맞게: 크기가 바뀔 때마다 · 앱이 다시 보일 때도 다시 계산
+  addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 120); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) relayout(); });
   // 글꼴이 늦게 로드되면 숫자 폭이 바뀌므로 로드 후 한 번 더 맞춤
   if (document.fonts) document.fonts.addEventListener('loadingdone', refit);
   function refresh() {
@@ -4636,8 +4652,8 @@
     logbg() { ui.logOpen = false; },
     // 아래 로그 경계: 로그를 누르면 다음 단계, 설정의 버튼(data-set)은 그 단계로
     dock(_, v, d) {
-      if (d.set == null && (state.dockLock || splitMode() !== 'sq')) return; // 로그 비율 고정 ON · 세로로 긴 앱: 로그를 눌러도 그대로
-      state.dockSize = d.set != null ? Number(d.set) : ((state.dockSize || 0) + 1) % 3;
+      if (d.set == null && state.dockLock) return; // 로그 비율 고정 ON: 로그를 눌러도 그대로
+      state.dockSize = d.set != null ? Number(d.set) : ((state.dockSize || 0) + 1) % 3; // 누르기로는 '없음'(3)이 되지 않음
       applyView(); fitDirty = true;
     },
     picktop(_, v, d) { state.pickTop = d.set === '1'; applyView(); },

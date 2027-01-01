@@ -1,4 +1,4 @@
-"""한글 글꼴을 앱에 쓰이는 글자만 남겨 woff2로 만듦 (build-apk.ps1 / build-aab.ps1 이 빌드 때마다 실행)
+"""한글 글꼴을 앱에 쓰이는 글자만 남겨 woff2로 만듦 (build-apk.ps1 이 빌드 때마다 실행)
 
   원본  : assets/fonts/src/*.ttf  (google/fonts 저장소의 OFL 글꼴, git에 올리지 않음)
   결과  : assets/fonts/BlackHanSans-400.woff2, IBMPlexSansKR-400/600/700.woff2

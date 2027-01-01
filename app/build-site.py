@@ -5,12 +5,15 @@
           - lumencalc.html, index.html, manifest.webmanifest, sw.js, .nojekyll, PRIVACY.md
           - assets/characters/*.webp|png, assets/fonts/*.woff2  (원본 글꼴 src/·권리 문서 등은 넣지 않음)
           - pwa/ 아이콘: assets/icon/app-icon.(webp|png)(캐릭터 그림 아이콘)이 있으면 그것으로, 없으면 이 저장소의 pwa/ 그대로
+          - sw.js 미리 저장 목록(PRECACHE) = 페이지가 쓰는 모든 파일 → 첫 방문 · 업데이트 직후에도 인터넷 없이 그림 · 글꼴이 나옴
           - sw.js 캐시 이름 = 넣은 파일 내용의 해시 → 그림·화면이 바뀌면 설치한 앱도 새 파일을 받음
           - site/ 안에서 위 목록에 없는 파일은 지움(.git 제외)
   실행  : python app/build-site.py   (먼저 app/make-fonts.py로 한글 글꼴을, app/optimize-art.py로 캐릭터 그림을 다시 만듦)
   올리기: site/ 안에서 git add -A / commit / push (LumenCounter 저장소)
 """
 import hashlib
+import json
+import re
 import shutil
 import subprocess
 import sys
@@ -90,7 +93,14 @@ def main():
             h.update(rel.encode() + b'\0' + data[rel])
     sw = data['sw.js'].decode('utf-8')
     assert "const CACHE = 'lumencalc-v1';" in sw, 'sw.js 캐시 이름 줄을 찾지 못함'
-    data['sw.js'] = sw.replace("const CACHE = 'lumencalc-v1';", f"const CACHE = 'lumencounter-{h.hexdigest()[:12]}';").encode('utf-8')
+    sw = sw.replace("const CACHE = 'lumencalc-v1';", f"const CACHE = 'lumencounter-{h.hexdigest()[:12]}';")
+    # 미리 저장할 파일: 글꼴은 페이지가 부르는 주소(?v=해시 포함) 그대로여야 찾을 수 있음
+    fonts = re.findall(r'url\((assets/fonts/[^)]+)\)', data['lumencalc.html'].decode('utf-8'))
+    assert {u.split('?')[0] for u in fonts} == {r for r in data if r.startswith('assets/fonts/')}, '페이지의 글꼴 주소와 글꼴 파일이 다름'
+    pre = ['./', 'index.html', 'lumencalc.html', 'manifest.webmanifest', *fonts, *(r for r in data if r.startswith(('assets/characters/', 'pwa/')))]
+    sw, n = re.subn(r'const PRECACHE = \[.*\];', lambda _: f'const PRECACHE = {json.dumps(pre)};', sw)
+    assert n == 1, 'sw.js PRECACHE 줄을 찾지 못함'
+    data['sw.js'] = sw.encode('utf-8')
     # 쓰기 + 목록에 없는 파일 지우기
     for rel, b in data.items():
         dst = SITE / rel
