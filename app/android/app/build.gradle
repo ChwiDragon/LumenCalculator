@@ -15,7 +15,7 @@ android {
         applicationId = "com.chwidragon.lumencalc"
         minSdk = rootProject.ext.minSdkVersion
         targetSdk = rootProject.ext.targetSdkVersion
-        versionCode = 63
+        versionCode = 64
         versionName = "1.2.4" // lumencalc.html의 APP.version과 맞춤
     }
     androidResources {

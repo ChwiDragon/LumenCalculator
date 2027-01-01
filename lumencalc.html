@@ -1929,7 +1929,10 @@
   .qhelp:active { background: var(--surface-3); color: var(--text); }
   .cfhelp { margin: 0; padding-left: 1.1em; display: grid; gap: calc(.9 * var(--u)); font-size: max(12px, calc(3.1 * var(--u))); line-height: 1.5; color: var(--muted); word-break: keep-all; }
   .cfhelp b { color: var(--text); font-size: inherit; }
-  .vnotes { max-height: calc(58 * var(--u)); overflow-y: auto; scrollbar-width: thin; touch-action: none; }
+  /* 업데이트 노트: 화면 높이를 다 쓰는 넓은 창, 확인 버튼은 설정 창의 버튼(.presets)과 같은 크기 */
+  .cfbox.notes { width: min(100%, calc(150 * var(--u))); height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .cfbox.notes .cfbtns button { min-width: 0; min-height: 34px; padding: .5em 1.2em; font-size: max(11px, calc(2.8 * var(--u))); }
+  .vnotes { overflow-y: auto; scrollbar-width: thin; touch-action: none; }
   .vnotes h4 { margin: 0 0 .3em; font-size: max(14px, calc(3.6 * var(--u))); color: var(--lumen); }
   .vnotes h4 small { margin-left: .7em; font-size: max(11px, calc(2.6 * var(--u))); font-weight: 400; color: var(--muted); }
   .vnotes ul + h4 { margin-top: 1em; }
@@ -3530,7 +3533,7 @@
     setProp(el, 'hidden', !c);
     if (!c) { htmlCache.delete(el); return; }
     if (c.notes) {
-      setHtml(el, `<div class="cfbox" role="dialog" aria-modal="true"><b>${esc(c.title)}</b><div class="vnotes">${NOTES.map(([v, d, items]) => `<h4 class="num">${v}<small>${d}</small></h4><ul class="cfhelp">${items.map((t) => `<li>${helpItem(t)}</li>`).join('')}</ul>`).join('')}</div>
+      setHtml(el, `<div class="cfbox notes" role="dialog" aria-modal="true"><b>${esc(c.title)}</b><div class="vnotes">${NOTES.map(([v, d, items]) => `<h4 class="num">${v}<small>${d}</small></h4><ul class="cfhelp">${items.map((t) => `<li>${helpItem(t)}</li>`).join('')}</ul>`).join('')}</div>
         <div class="cfbtns"><button class="chamfer ok" data-a="cfno">확인</button></div></div>`);
       return;
     }
