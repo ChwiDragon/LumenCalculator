@@ -4,6 +4,7 @@ import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.DocumentsContract;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -15,6 +16,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -76,6 +78,7 @@ public class MainActivity extends BridgeActivity {
         String text = pendingText;
         pendingText = null;
         if (uri == null || text == null) {
+            if (uri != null) deleteIfEmpty(uri);
             notifySaved("cancel");
             return;
         }
@@ -85,6 +88,16 @@ public class MainActivity extends BridgeActivity {
             notifySaved("ok");
         } catch (Exception e) {
             notifySaved("fail");
+        }
+    }
+
+    // 저장 창이 떠 있는 동안 앱이 종료되면 내용은 사라지고 빈 파일만 남음 → 백업으로 착각하지 않게 지움.
+    // 사용자가 이미 있던 파일을 골랐을 수도 있으므로 비어 있을 때만
+    private void deleteIfEmpty(Uri uri) {
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in != null && in.read() < 0) DocumentsContract.deleteDocument(getContentResolver(), uri);
+        } catch (Exception e) {
+            // 지우기를 지원하지 않는 저장소면 그대로 둠
         }
     }
 

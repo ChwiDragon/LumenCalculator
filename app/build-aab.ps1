@@ -11,6 +11,9 @@ $env:Path = "$tools\node;$env:JAVA_HOME\bin;$env:Path"
 $app = $PSScriptRoot
 $root = Split-Path $app -Parent
 
+# Click through the main flows in headless Chrome before building (app/selfcheck.mjs)
+node "$app\selfcheck.mjs"
+if ($LASTEXITCODE -ne 0) { throw 'selfcheck failed' }
 # Korean fonts: keep only the characters used in lumencalc.html (assets/fonts/src/*.ttf -> assets/fonts/*.woff2)
 python "$app\make-fonts.py"
 if ($LASTEXITCODE -ne 0) { throw 'make-fonts.py failed (pip install fonttools brotli)' }
@@ -24,11 +27,13 @@ New-Item -ItemType Directory -Force $release | Out-Null
 if (Test-Path "$app\www") { Remove-Item -Recurse -Force "$app\www" }
 New-Item -ItemType Directory -Force "$app\www" | Out-Null
 Copy-Item "$root\lumencalc.html" "$app\www\index.html" -Force
-robocopy "$root\assets" "$app\www\assets" /MIR /XD src /NFL /NDL /NJH /NJS /NP | Out-Null
+robocopy "$root\assets" "$app\www\assets" /MIR /XD src icon /NFL /NDL /NJH /NJS /NP | Out-Null
+python "$app\art_dupes.py" "$app\www\assets\characters"
 
 # 2. sync + signed release bundle
 Set-Location $app
 npx cap sync android
+if ($LASTEXITCODE -ne 0) { throw 'cap sync failed' }
 Set-Location "$app\android"
 python "$app\make-icons.py"   # character-art app icon (Play build always has art)
 cmd /c ".\gradlew.bat bundleRelease -PwithArt --console=plain --no-daemon"

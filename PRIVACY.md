@@ -1,6 +1,6 @@
 # 루멘 카운터 개인정보처리방침
 
-시행일: 2026년 10월 15일
+시행일: 2026년 12월 31일
 
 **루멘 카운터**(패키지 이름 `com.chwidragon.lumencalc`, 개발자 ChwiDragon)는 오프라인 카드게임 '루멘콘덴서'용 체력·토큰 계산기입니다.
 이 앱은 **어떤 개인정보도 수집하거나 전송하지 않습니다.**
@@ -11,8 +11,9 @@
 
 ## 기기 안에 저장되는 정보
 
-게임 진행 상황(고른 캐릭터, 체력, 토큰, 경기 기록 최근 10게임), 전적 메모(날짜 · 캐릭터 · 승패)와 설정(경기 시간, 화면 뒤집기, 일러스트 선택 등)은 **이 기기 안에만** 저장됩니다.
-이 정보는 외부로 전송되지 않으며, 앱을 삭제하거나 앱의 "ALL DELETE" 기능을 쓰면 지워집니다.
+게임 진행 상황(고른 캐릭터, 체력, 토큰, 경기 기록 최근 10게임), 전적 메모(날짜 · 캐릭터 · 승패)와 설정(경기 시간, 화면 회전, 일러스트 선택 등)은 **이 기기 안에** 저장됩니다.
+앱은 이 정보를 외부로 보내지 않으며, 앱을 삭제하거나 앱의 "ALL DELETE" 기능을 쓰면 기기에서 지워집니다.
+다만 기기의 Google 백업이 켜져 있으면 안드로이드가 이 정보를 사용자 본인의 Google 계정에 백업하고, 앱을 다시 설치할 때 되돌려 줄 수 있습니다. 개발자는 이 백업을 볼 수 없으며, 백업은 기기 설정에서 끌 수 있습니다.
 경기 기록 · 전적을 "TXT EXPORT"로 내보내면 사용자가 직접 고른 위치에 텍스트 파일로 저장되며, 앱이 이 파일을 어디로도 보내지 않습니다.
 
 ## 사용하는 권한
@@ -50,13 +51,13 @@ https://github.com/ChwiDragon/LumenCalculator/issues
 
 # Privacy Policy — Lumen Counter
 
-Effective: October 15, 2026
+Effective: December 31, 2026
 
 **Lumen Counter** (`com.chwidragon.lumencalc`, developer ChwiDragon) is an HP/token calculator for the offline card game "Lumen Condensor".
 **The app does not collect or transmit any personal information.**
 
 - **Data collected:** none. No accounts, ads, or analytics.
-- **Data stored on the device:** game progress, game logs (last 10 games) and settings are stored only on the device. They are never sent anywhere and are removed when the app is uninstalled or when "ALL DELETE" is used. "TXT EXPORT" saves the game logs as a text file to a location the user chooses; the app does not send that file anywhere.
+- **Data stored on the device:** game progress, game logs (last 10 games), win/loss records and settings are stored on the device. The app never sends them anywhere, and they are removed from the device when the app is uninstalled or when "ALL DELETE" is used. If Google backup is turned on for the device, Android may back this data up to the user's own Google account and restore it when the app is reinstalled. The developer cannot see that backup, and it can be turned off in the device settings. "TXT EXPORT" saves the game logs as a text file to a location the user chooses; the app does not send that file anywhere.
 - **Permissions:** vibration (button feedback); internet (a default permission of the WebView component that displays the app — the app does not send or receive data with it).
 - **Bug report / feedback:** the button in Settings > Version opens a Google Forms page in the device's web browser. The app fills in or sends nothing; what the user writes there is handled under Google's privacy policy.
 - **Sharing with third parties:** none.

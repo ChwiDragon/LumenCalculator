@@ -53,7 +53,8 @@
   - 시작할 때 화면이 한 번 커지지 않게: MainActivity가 처음부터 WebView를 전체 화면으로 둠
     (Capacitor는 viewport-fit=cover를 확인하기 전까지 시스템 바만큼 줄여 띄움).
   - 버전(스크립트의 APP.version / APP.build, 설정 > 버전 탭에 표시)은 APK를 빌드할 때만 올린다.
-    빌드마다 끝자리 +1(1.0.1 → 1.0.2), 캐릭터가 정식으로 추가될 때 가운데 자리 +1(1.1.0). APP.build = 빌드한 날짜.
+    빌드마다 끝자리 +1(1.0.1 → 1.0.2), 캐릭터(2특성 포함)가 정식으로 추가될 때 가운데 자리 +1(1.1.0). APP.build = 빌드한 날짜.
+    올릴 때 NOTES 맨 위에 [버전, 날짜, 바뀐 점]을 한 줄 추가하면 APP.version · APP.build가 그 값이 됨.
     android/app/build.gradle의 versionName도 같게, versionCode는 빌드마다 +1.
 
  ■ 화면 구성
@@ -151,7 +152,7 @@
   - TXT IMPORT → 내보낸 TXT를 골라 확인 창에서(지금 비어 있으면 불러오기 하나). 파일 안의 종류대로 로그 또는 전적.
     로그 = 덮어쓰기만(로그 목록 전체, 지금 로그 · 진행 중인 게임도 비우고 선택 화면).
     전적 = 덮어쓰기(기본, 기록 줄 + 정리된 승패) / 합치기(기록 줄만. 날짜마다 파일의 그날 판들이 순서까지 지금 그날 기록 안에 그대로 있으면 건너뜀,
-    아니면 그날 판을 모두 더함 · 정리된 승패는 중복을 알 수 없어 더하지 않음).
+    아니면 그날 판을 모두 더함. 지금 정리된 기록이 있는 날짜도 건너뜀 · 정리된 승패는 중복을 알 수 없어 더하지 않음).
     손상된 값(정리된 승패 · 기록 줄 · 로그 줄 · 마지막 상황)은 걸러냄. 파일 고르기는 input type=file(APK는 Capacitor의 파일 선택 창).
   - 앱을 다시 열면: 진행 중이던 게임은 로그에 보관하고 캐릭터 선택부터 시작(1P·2P 선택도 비움).
   - 회전한 앱이 정사각형에 가깝거나(긴 변 : 짧은 변 ≤ 3 : 2 — 펼친 폴드폰, 4:3 태블릿) 세로로 길 때(화면 회전 90° · 270°)의 계산기 화면에서만:
@@ -160,13 +161,14 @@
     아래 로그를 누르거나 설정의 '아래 로그 비율'(이런 화면에서만 보임)로 경계를 3단계로 바꿈(state.dockSize, 저장됨).
     설정의 '로그 비율 고정' ON(state.dockLock)이면 로그를 눌러도 바뀌지 않음(설정 버튼으로만):
     기본 → 데미지와 토큰·특성 칸 사이가 화면 절반 → 계산기·로그 절반씩.
+    설정의 '캐릭터 선택 위치'(정사각형에 가까운 화면에서만 보임) 위쪽(state.pickTop)이면 캐릭터 선택 화면의 마름모 전체가 화면 가운데 선(접히는 선) 위에 놓임.
     일반 가로 폰(약 2 : 1 이상)·캐릭터 선택 화면에서는 보이지 않음. 폴드를 펴고 접거나 화면 회전을 바꾸면 바로 바뀜.
 
  ■ 설정 창 (설정 / 일러스트 / 사용법 / 버전 탭)
   - 일러스트: 캐릭터마다 [반신 n번] [두상 n번] 버튼 → 일러스트 고르기 창에서 미리보기를 눌러 선택 (아래 "캐릭터 데이터 · 이미지" 참고).
   - 사용법: '상단 메뉴'처럼 "항목: 설명" 한 줄씩 짧게(앞부분 굵게). 캐릭터별 특성·토큰 규칙은 넣지 않음.
   - 설정 탭은 항목 이름과 버튼만(설명 문구 없음, 설명은 사용법 탭).
-  - 버전: 버전 · 빌드 날짜 · 만든 이(APP.author), '버그 제보 · 건의 사항' 버튼(FEEDBACK_URL, 구글 폼), 비공식 도구 안내, 일러스트 저작권 문구.
+  - 버전: 버전 · 빌드 날짜 · 만든 이(APP.author), '업데이트 노트' 버튼(NOTES를 창으로), '버그 제보 · 건의 사항' 버튼(FEEDBACK_URL, 구글 폼), 비공식 도구 안내, 일러스트 저작권 문구.
     바깥 링크는 <a target="_blank">: APK에서는 Capacitor가 앱 밖 주소를 시스템 브라우저로 엶(권한 필요 없음).
 
  ■ 전적 메모 (RECORD — 디지메모리체커 RECORD와 같은 흐름, 덱 이름 입력 대신 캐릭터 선택)
@@ -214,10 +216,10 @@
   /* 글꼴은 모두 앱에 포함(assets/fonts/) → 인터넷 없이 바로 그려지고, 늦게 받은 글꼴로 바뀌며 화면이 출렁이지 않음.
      한글 글꼴은 이 파일에서 화면에 나올 수 있는 글자만(주석 제외) 남긴 것 (app/make-fonts.py가 빌드 때마다 다시 만듦). 라이선스: SIL OFL 1.1
      font-display: block → 기본 글꼴로 먼저 그렸다가 바꾸지 않음 (파일이 없으면 바로 기본 글꼴) */
-  @font-face { font-family: "Black Han Sans"; font-weight: 400; font-display: block; src: url(assets/fonts/BlackHanSans-400.woff2?v=a423cb2e) format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 400; font-display: block; src: url(assets/fonts/IBMPlexSansKR-400.woff2?v=8df34aac) format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 600; font-display: block; src: url(assets/fonts/IBMPlexSansKR-600.woff2?v=8bb93cde) format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 700; font-display: block; src: url(assets/fonts/IBMPlexSansKR-700.woff2?v=28c48f3b) format("woff2"); }
+  @font-face { font-family: "Black Han Sans"; font-weight: 400; font-display: block; src: url(assets/fonts/BlackHanSans-400.woff2?v=b603fe35) format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 400; font-display: block; src: url(assets/fonts/IBMPlexSansKR-400.woff2?v=148f3d20) format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 600; font-display: block; src: url(assets/fonts/IBMPlexSansKR-600.woff2?v=50e6721a) format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 700; font-display: block; src: url(assets/fonts/IBMPlexSansKR-700.woff2?v=39e73a93) format("woff2"); }
   @font-face { font-family: "Chakra Petch"; font-weight: 500; font-display: block;
     src: url(assets/fonts/ChakraPetch-500.woff2) format("woff2"), url(https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkebIl1R5_F.woff2) format("woff2"); }
   @font-face { font-family: "Chakra Petch"; font-weight: 600; font-display: block;
@@ -239,8 +241,8 @@
     --p1: #4DA3FF;
     --p2: #FF5C7A;
     --dmg: #FF6B61;
-    --dmg-fill: #CC362E; /* 흰 글자를 올리는 빨간 바탕(토스트 · 숫자 패드 데미지): 흰 글자 대비 5:1 */
-    --heal-fill: #1E8A5A; /* 흰 글자를 올리는 초록 바탕(숫자 패드 회복) */
+    --dmg-fill: #CC362E; /* 흰 글자를 올리는 빨간 바탕(토스트 · K.O. · 숫자 패드 데미지): 흰 글자 대비 5:1 */
+    --heal-fill: #1C8054; /* 흰 글자를 올리는 초록 바탕(숫자 패드 회복): 흰 글자 대비 4.9:1 */
     --heal: #3DCB8A;
     --shield: #9DB4CC; /* 보호막(청회색): 체력 옆 숫자 · 보호막 버튼 · 숫자 패드 보호막 */
     --shield-fill: #4F6A86; /* 흰 글자를 올리는 청회색 바탕(숫자 패드 보호막) */
@@ -613,6 +615,17 @@
     overflow: hidden;
     padding: calc(.6 * var(--u)) 0;
   }
+  /* 설정의 '캐릭터 선택 위치' 위쪽 (펼친 폴드폰만): 위 버튼 줄과 화면 가운데 선 사이에 전체가 들어감, 모자라면 칸을 줄임 */
+  .app[data-split="sq"][data-picktop="1"] .pickcol .roster {
+    --top: calc(4 * var(--u) + var(--tbtn-h));
+    --mid: calc(50cqh + (var(--safe-b) - var(--safe-t)) / 2); /* .screen은 안전 영역을 뺀 크기 → 실제 화면의 가운데로 */
+    --d: min(calc((92cqw - 30px) / var(--w)), calc((var(--mid) - var(--top) - 1.2 * var(--u)) / var(--h)));
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--top);
+    height: calc(var(--mid) - var(--top));
+  }
   .slot {
     --ring: var(--line);
     grid-column: span 2;
@@ -635,7 +648,7 @@
   button.slot:active .art { filter: brightness(1.25); }
 
   /* 높이 고정 = 가장 큰 GAME START(10.1u, 최소 44px) 기준 → 1P SELECT ↔ GAME START로 바뀌어도 위 로스터가 움직이지 않음 */
-  .startbar { display: grid; place-items: center; height: max(44px, calc(10.2 * var(--u))); position: relative; z-index: 1; }
+  .startbar { grid-row: 3; display: grid; place-items: center; height: max(44px, calc(10.2 * var(--u))); position: relative; z-index: 1; }
   /* 게임 시작(가운데 고정) 오른쪽 옆의 작은 초기화 버튼 */
   .startwrap { position: relative; display: grid; place-items: center; }
   /* GAME START 뒤의 노란 빛 */
@@ -753,13 +766,24 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* K.O.: 이름 · 1st / 2nd 표와 거리를 두고, 세로 가운데는 표(.vtag)와 같은 높이 */
   .badge.ko {
-    font-size: max(9px, calc(2.2 * var(--u)));
-    font-weight: 700;
-    padding: .15em .6em;
-    background: var(--dmg);
+    display: grid;
+    place-items: center;
+    width: max-content;
+    --gap: min(6 * var(--u), 11.5cqw - 56px); /* 폭 640px 미만의 작은 화면에서는 툴바와 겹치지 않게 줄임 */
+    margin-left: var(--gap);
+    position: relative;
+    top: calc(-.06 * max(17px, 5.8 * var(--u))); /* = .vtag의 top(-.06em, 이름 글자 크기 기준) */
+    font-size: max(13px, calc(3.6 * var(--u)));
+    line-height: 1.3;
+    letter-spacing: .06em;
+    padding: .15em .75em;
+    --cut: .32em;
+    background: var(--dmg-fill);
     color: #fff;
   }
+  .side.p2 .badge.ko { margin: 0 var(--gap) 0 0; }
   /* 손패 마름모: 체력 막대 바로 위, FP 칸(12u) 위에 가운데 맞춤 (체력 숫자 줄의 안쪽 끝) */
   .hand {
     position: absolute;
@@ -1359,7 +1383,7 @@
   .sdbtn { z-index: 2; display: grid; place-items: center; container-type: size; }
   .sdbtn .sdshape { position: absolute; inset: 0; width: 100%; height: 100%; }
   .sdbtn:active .sdshape { filter: brightness(.88); }
-  .sdbtn .t { position: relative; font-family: var(--font-display); font-size: calc(3.6 * var(--u)); font-size: 18cqmin; line-height: 1; color: var(--bg); }
+  .sdbtn .t { position: relative; font-family: var(--font-display); font-size: calc(5.2 * var(--u)); font-size: 26cqmin; line-height: 1; text-align: center; color: var(--bg); }
 
   .turnbtn {
     /* 폭 고정: 턴 숫자가 두 자리가 되거나 S.D로 바뀌어도 버튼 크기가 같음 */
@@ -1715,6 +1739,8 @@
     text-decoration: none; --cut: calc(1.2 * var(--u));
   }
   .about .feedback:active { background: var(--surface-2); }
+  .about .feedback.notes { background: var(--lumen); color: #1A1300; }
+  .about .feedback.notes:active { filter: brightness(.85); }
   .about .note, .chars .note { margin: 0; font-size: max(11px, calc(2.5 * var(--u))); color: var(--muted); line-height: 1.55; word-break: keep-all; }
 
   /* =================== 전적 메모 (RECORD) =================== */
@@ -1812,6 +1838,7 @@
   .rbar .L { background: var(--dmg); }
   /* 기록 한 줄: 날짜 | 나 vs 상대 | 결과 | ✕ */
   .rrow { flex: none; display: grid; grid-template-columns: minmax(calc(13 * var(--u)), max-content) minmax(0, 1fr) auto auto; align-items: center; gap: calc(1.4 * var(--u)); padding: calc(.8 * var(--u)) calc(.8 * var(--u)) calc(.8 * var(--u)) calc(1.8 * var(--u)); border-radius: calc(1.2 * var(--u)); background: var(--surface-2); font-size: max(14px, calc(3.7 * var(--u))); }
+  .rrow { content-visibility: auto; contain-intrinsic-size: auto max(26px, calc(7 * var(--u))); } /* 화면 밖의 줄은 배치 계산을 건너뜀('더 보기'로 수백 줄일 때). 높이 = 두상(7u)과 ✕(최소 26px) 중 큰 쪽 */
   .rrow .rd { color: var(--muted); font-size: .8em; }
   .rvsname { display: flex; align-items: center; gap: .45em; min-width: 0; white-space: nowrap; overflow: hidden; }
   .rvsname .facering { flex: none; width: calc(7 * var(--u)); height: calc(7 * var(--u)); display: grid; }
@@ -1902,6 +1929,10 @@
   .qhelp:active { background: var(--surface-3); color: var(--text); }
   .cfhelp { margin: 0; padding-left: 1.1em; display: grid; gap: calc(.9 * var(--u)); font-size: max(12px, calc(3.1 * var(--u))); line-height: 1.5; color: var(--muted); word-break: keep-all; }
   .cfhelp b { color: var(--text); font-size: inherit; }
+  .vnotes { max-height: calc(58 * var(--u)); overflow-y: auto; scrollbar-width: thin; touch-action: none; }
+  .vnotes h4 { margin: 0 0 .3em; font-size: max(14px, calc(3.6 * var(--u))); color: var(--lumen); }
+  .vnotes h4 small { margin-left: .7em; font-size: max(11px, calc(2.6 * var(--u))); font-weight: 400; color: var(--muted); }
+  .vnotes ul + h4 { margin-top: 1em; }
   /* 전적 분석 창 (RECORD 위) */
   .anbg, .settings.anal { z-index: 8; }
   .hbtn.anbtn { color: var(--lumen); } /* RECORD 창 머리줄의 ANALYSIS · 설정 창의 APP INSTALL: 노란 글자 */
@@ -2134,7 +2165,45 @@
   // 버전·빌드 날짜는 APK를 빌드할 때만 올림 (빌드마다 끝자리 +1, 캐릭터 정식 추가 때 가운데 자리 +1)
   // 버전 탭의 '버그 제보 · 건의 사항' 링크 (APK에서는 Capacitor가 바깥 주소를 시스템 브라우저로 엶)
   const FEEDBACK_URL = 'https://forms.gle/ThJPMxAxXwBPvzcq5';
-  const APP = { name: '루멘 카운터', author: '취룡', version: '1.2.3', build: '2026-12-29' };
+  // 업데이트 노트 (설정 > 버전): [버전, 빌드 날짜, 바뀐 점(스토어 출시 노트와 같은 글)]. 맨 위 = 지금 버전
+  const NOTES = [
+    ['1.2.4', '2027-01-01', [
+      '업데이트 노트 추가 (설정 > 버전)',
+      '캐릭터 선택 위치 설정 추가: 중앙 / 위쪽 (펼친 폴드폰 · 태블릿)',
+      'K.O. · 서든데스 표시 개선',
+      '버그 수정: 두 사람이 동시에 누르거나 로그를 넘긴 직후에 누르면 입력되지 않던 문제',
+      '전적 불러오기 개선 및 버그 수정']],
+    ['1.2.3', '2026-12-29', ['버그 수정']],
+    ['1.2.2', '2026-12-27', [
+      '2P 배치 설정 추가: 데미지 · 회복 버튼과 특성을 1P와 대칭 또는 동일로 선택',
+      '서든데스: 턴 1부터 다시 시작, 최대 3턴, 턴 표시는 S.D',
+      '데미지 -100 / -200 버튼 자리 변경',
+      '연속으로 누른 체력 입력을 로그 한 줄로 합치는 시간 0.5초 → 0.75초',
+      '시작만 하고 끝낸 게임은 로그에 저장하지 않음',
+      '사용법 정리 및 최적화']],
+    ['1.2.1', '2026-12-19', ['버그 수정: 데미지 · 회복 합계가 길어질 때 체력바와 버튼이 움직이던 문제']],
+    ['1.2.0', '2026-12-17', [
+      '울프 · 레브 2특성 미리 추가: 이름 옆 1st / 2nd를 눌러 바꾸기',
+      '보호막 추가: 체력 옆 표시, 설정에서 켜기 / 끄기',
+      'FP 입력을 숫자 패드로 변경',
+      '체력 입력 화면을 배틀 화면과 같은 배치로 정리',
+      '앱 크기 최적화']],
+    ['1.1.8', '2026-11-24', [
+      '데미지 / 회복 숫자 패드 입력 기능',
+      '두 번 누르기, 꾹 누르기 버튼에 표시 추가',
+      'LOG · RECORD · ANALYSIS 이름 옆 ? 버튼으로 간단한 사용법',
+      '불필요한 알림 제거',
+      '기록 합치기 시간 조정 (체력 0.5초, 토큰 · FP 3초)']],
+    ['1.1.7', '2026-11-21', ['부쿠키 반신 일러스트 추가', '일러스트 업데이트']],
+    ['1.1.6', '2026-11-18', ['설정 창 상단 탭 글자 줄바꿈 수정']],
+    ['1.1.5', '2026-11-17', ['키메라 편린 메모 기능 추가', '화면 회전 4방향 (기본 · 90° · 180° · 270°)', '설정 화면 정리', '일러스트 업데이트 · 최적화']],
+    ['1.1.4', '2026-11-04', ['린 · 비올라 반신 일러스트 교체']],
+    ['1.1.3', '2026-11-02', ['캐릭터 선택 화면 위쪽 버튼 크기를 배틀 화면과 통일', '두 캐릭터를 모두 고를 때 선택 창이 움찔하는 현상 수정']],
+    ['1.1.2', '2026-10-31', ['이오몽 두상 일러스트 3번 추가']],
+    ['1.1.1', '2026-10-31', ['앱 용량 줄임', '일러스트 고르기 창에 실제 있는 그림만 표시']],
+    ['1.1.0', '2026-10-31', ['캐릭터 부쿠키 추가', '버그 수정']],
+  ];
+  const APP = { name: '루멘 카운터', author: '취룡', version: NOTES[0][0], build: NOTES[0][1] };
 
   // ================= 아이콘 =================
   const I = {
@@ -2154,7 +2223,6 @@
       <g fill="url(#sg${id})">
         <circle cx="104" cy="58" r="30"/>
         <path d="M70 98 Q104 86 140 98 L150 150 L176 118 L190 128 L158 186 L144 180 L140 236 L66 236 L64 176 L38 150 L28 104 L44 100 L58 140 Z"/>
-        <path d="M66 232 L140 232 L150 300 L176 404 L144 410 L118 310 L104 262 L90 310 L64 410 L32 404 L58 300 Z"/>
       </g>
     </svg>`;
 
@@ -2174,8 +2242,8 @@
     if (kind === 'face' && id !== baseOf(id)) return artSrc(baseOf(id), kind); // 2특성 두상 = 1특성 두상(고른 번호도 같이)
     const n = artPick(id, kind);
     const names = n > 1 ? [artFile(kind, n), kind] : [kind];
-    const ids = id === baseOf(id) ? [id] : [id, baseOf(id)]; // 2특성: 제 그림이 없으면 원래 캐릭터 그림
-    for (const d of ids) for (const n of names) for (const e of ASSET_EXTS) { const u = `${ASSET_DIR}/${d}_${n}.${e}`; if (!failed.has(u)) return u; }
+    const ids = id === baseOf(id) ? [id] : [id, baseOf(id)]; // 2특성: 제 그림이 없으면 원래 캐릭터의 같은 번호 그림(고르기 창 미리보기와 같게) → 그다음 1번
+    for (const n of names) for (const d of ids) for (const e of ASSET_EXTS) { const u = `${ASSET_DIR}/${d}_${n}.${e}`; if (!failed.has(u)) return u; }
     return null;
   };
   const artImg = (c, kind) => {
@@ -2233,6 +2301,7 @@
     players: [freshPlayer(), freshPlayer()],
     history: [], log: [], logArchive: [], logName: null,
     dockSize: 0, // 펼친 폴드폰의 아래 로그 경계: 0 기본 · 1 데미지/토큰 사이가 화면 절반 · 2 계산기·로그 절반
+    pickTop: false, // 펼친 폴드폰의 캐릭터 선택 위치: true = 화면 가운데 선 위쪽
     dockLock: false, // true면 아래 로그를 눌러도 경계가 바뀌지 않음 (설정의 '로그 비율 고정')
     rot: 0, // 화면 회전(시계 방향 0 · 90 · 180 · 270°, 기본 방향에 더함): 테이블의 다른 쪽에서 보거나 폰을 반대로 눕혀 쓸 때
     artPick: {}, // 캐릭터별 그림 선택 { id: { body: 1|2, face: 1|2 } } (없으면 1번)
@@ -2319,6 +2388,7 @@
       const arc = state.logArchive[k];
       if (!arc || !arc.snap || arc.snap.players.some((x) => !CHAR_BY_ID[x.char])) { flashToast('이 로그에는 불러올 상황이 없어요'); refresh(); return; }
       state.logArchive.splice(k, 1);
+      if (state.screen === 'game') state.lastGame = gameSnap(); // 남은 경기 시간을 지금 값으로
       archiveCurrent();
       state.log = arc.entries;
       state.logName = arc.name;
@@ -2495,7 +2565,7 @@
                 <div class="art dia">${faceArt(c, true)}<span class="sname" style="--cc:${c.tcolor}">${esc(c.name)}</span>${m ? `<b class="mkn num">${m}</b>` : ''}</div>
               </button>`;
     }).join('');
-    return `<div class="roster${cls}" style="--cols:${W * 2};--w:${W}">${tiles}</div>`;
+    return `<div class="roster${cls}" style="--cols:${W * 2};--w:${W};--h:${(ROSTER_ROWS + 1) / 2}">${tiles}</div>`;
   }
 
   function renderSelect() {
@@ -2827,7 +2897,7 @@
               <defs><linearGradient id="sdGrad" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#FFD978"/><stop offset=".55" stop-color="#FFC247"/><stop offset="1" stop-color="#E29A1E"/></linearGradient></defs>
               <polygon points="50,3 97,50 50,97 3,50" fill="url(#sdGrad)"/>
             </svg>
-            <span class="t">서든데스</span>
+            <span class="t">서든<br>데스</span>
           </button>
         </div>
         <button class="rsel chamfer" data-a="rsec" aria-label="카운트다운 10초/30초 바꾸기"><span id="rsec10">10</span><span id="rsec30">30</span></button>
@@ -2900,7 +2970,7 @@
       trait.classList.toggle('on', p.trait);
       setAttr(trait, 'aria-pressed', String(p.trait));
       updateCounter(i, p, c);
-      setHtml(g$('badges' + i), p.hp <= 0 ? '<span class="badge ko">K.O.</span>' : '');
+      setHtml(g$('badges' + i), p.hp <= 0 ? '<span class="badge ko num chamfer">K.O.</span>' : '');
 
       const b = ui.burst[i];
       const bEl = g$('burst' + i);
@@ -3329,15 +3399,16 @@
     const recs = data && data.type === 'record'
       ? (Array.isArray(data.rows) ? data.rows.filter(Array.isArray).map(([id, date, me, opp, res]) => ({ id, date, me, opp, res })) : Array.isArray(data.list) ? data.list : null)
       : data ? null : parseRecordText(text);
+    const usable = recs && recs.filter(cleanRec), skipped = recs ? recs.length - usable.length : 0; // 이 버전에 없는 캐릭터 · 손상된 줄은 빠짐
     const base = data ? okBase(data.base) : emptyBase();
     const fileBase = Object.values(base.pairs).reduce((t, [w, l]) => t + w + l, 0);
-    if (!recs || (!recs.length && !fileBase)) return '불러올 수 있는 로그 · 전적이 없는 파일이에요';
+    if (!recs || (!usable.length && !fileBase)) return '불러올 수 있는 로그 · 전적이 없는 파일이에요';
     const cur = rec.list.length, curBase = baseGames();
     const desc = (n, b) => `기록 ${n}개${b ? ` + 정리된 ${b}판` : ''}`;
-    askChoice('전적 불러오기', `파일: ${desc(recs.length, fileBase)} · 지금: ${desc(cur, curBase)}`, cur || curBase ? [
-      ['덮어쓰기', 'ok', '지금 전적을 모두 지우고 파일 내용(정리된 승패 포함)으로 바꿔요.', () => replaceRecords(recs, base)],
-      ['합치기', '', `지금 전적에 파일의 기록 줄을 더해요. 같은 날짜의 판이 순서까지 모두 같으면 이미 있는 기록으로 보고 건너뛰어요.${fileBase ? ` 파일의 정리된 ${fileBase}판은 이미 있는 판과 구별할 수 없어 더하지 않아요.` : ''}`, () => mergeRecords(recs)],
-    ] : [['불러오기', 'ok', '', () => replaceRecords(recs, base)]]);
+    askChoice('전적 불러오기', `파일: ${desc(usable.length, fileBase)} · 지금: ${desc(cur, curBase)}${skipped ? ` · 파일의 기록 ${skipped}개는 이 버전에서 읽을 수 없어 빠져요. 앱을 업데이트한 뒤 불러오세요.` : ''}`, cur || curBase ? [
+      ['덮어쓰기', 'ok', '지금 전적을 모두 지우고 파일 내용(정리된 승패 포함)으로 바꿔요.', () => replaceRecords(usable, base)],
+      ['합치기', '', `지금 전적에 파일의 기록 줄을 더해요. 같은 날짜의 판이 순서까지 모두 같으면 이미 있는 기록으로 보고 건너뛰어요.${curBase ? ' 지금 정리된 기록이 있는 날짜도 두 번 세지 않도록 건너뛰어요.' : ''}${fileBase ? ` 파일의 정리된 ${fileBase}판은 이미 있는 판과 구별할 수 없어 더하지 않아요.` : ''}`, () => mergeRecords(usable)],
+    ] : [['불러오기', 'ok', '', () => replaceRecords(usable, base)]]);
     return;
   }
   // 불러온 로그 한 줄: 객체만, 누른 값 목록 모양이 틀리면 버림 (화면을 그릴 때 오류가 나지 않게)
@@ -3402,8 +3473,10 @@
     const clean = list.map((r, k) => { const x = cleanRec(r); return x && { ...x, n: recIdOk(r.id) ? r.id : k }; }).filter(Boolean);
     const file = byDay(clean.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.n - b.n)));
     const now = byDay(sortedRecs().reverse()); // 날짜 · 넣은 순서
+    const folded = new Set(Object.keys(rec.base.days).map((k) => k.slice(0, 10))); // 정리된 판이 있는 날: 줄이 없어 비교할 수 없음 → 두 번 세지 않게 건너뜀
     let id = rec.list.reduce((m, r) => Math.max(m, r.id + 1), Date.now()), added = 0;
     file.forEach((rs, date) => {
+      if (folded.has(date)) return;
       const cur = now.get(date);
       if (cur && `${SEP}${cur.map(dayKey).join(SEP)}${SEP}`.includes(`${SEP}${rs.map(dayKey).join(SEP)}${SEP}`)) return;
       rs.forEach(({ date, me, opp, res }) => { rec.list.push({ id: id++, date, me, opp, res }); added++; });
@@ -3456,6 +3529,11 @@
     const el = $('confirm'), c = ui.confirm;
     setProp(el, 'hidden', !c);
     if (!c) { htmlCache.delete(el); return; }
+    if (c.notes) {
+      setHtml(el, `<div class="cfbox" role="dialog" aria-modal="true"><b>${esc(c.title)}</b><div class="vnotes">${NOTES.map(([v, d, items]) => `<h4 class="num">${v}<small>${d}</small></h4><ul class="cfhelp">${items.map((t) => `<li>${helpItem(t)}</li>`).join('')}</ul>`).join('')}</div>
+        <div class="cfbtns"><button class="chamfer ok" data-a="cfno">확인</button></div></div>`);
+      return;
+    }
     if (c.help) {
       setHtml(el, `<div class="cfbox" role="dialog" aria-modal="true"><b>${esc(c.title)}</b><ul class="cfhelp">${c.help.map((t) => `<li>${helpItem(t)}</li>`).join('')}</ul>
         <div class="cfbtns"><button class="chamfer ok" data-a="cfno">확인</button></div></div>`);
@@ -3493,7 +3571,7 @@
   }
   (() => {
     // 완료 판정은 타이머로, 채워지는 막대만 화면 프레임으로 그림
-    let raf = null, timer = null, start = 0, btn = null, sx = 0, sy = 0;
+    let raf = null, timer = null, start = 0, btn = null, pid = null, sx = 0, sy = 0; // pid = 누른 손가락 (상대가 다른 버튼을 눌러도 취소되지 않게)
     const paint = (pct) => { const f = btn && btn.querySelector('.fill'); if (f) f.style.transform = `scaleX(${pct})`; };
     const end = () => {
       if (raf) cancelAnimationFrame(raf);
@@ -3508,7 +3586,9 @@
       const b = e.target.closest('[data-hold]');
       if (!b) return;
       if (b.dataset.hold !== 'logload') e.preventDefault();
+      if (btn) end();
       btn = b;
+      pid = e.pointerId;
       start = Date.now();
       sx = e.clientX; sy = e.clientY;
       buzz(4);
@@ -3520,9 +3600,9 @@
         if (kind === 'logdel') deleteAllLogs(); else if (kind === 'logload') loadLog(v); else if (kind === 'recdelall') deleteAllRecords(); else if (kind === 'recclear') clearRecordLog(); else if (kind === 'rematch') rematch();
       }, DELETE_HOLD_MS);
     });
-    ['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, () => { if (btn) end(); }));
+    ['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, (e) => { if (btn && e.pointerId === pid) end(); }));
     // 탭을 누른 채 옆으로 스크롤하면 취소
-    document.addEventListener('pointermove', (e) => { if (btn && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) end(); });
+    document.addEventListener('pointermove', (e) => { if (btn && e.pointerId === pid && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) end(); });
   })();
   let holdFired = false;
   let toastTimer = null;
@@ -3585,6 +3665,7 @@
       '화면 회전: 기본 · 90° · 180° · 270°',
       '보호막 버튼: −600 · −500 자리를 보호막 +200 · ✕(보호막 없애기)로 변경 (일부 ON = 핀프 · 무영 · 부쿠키만)',
       '2P 배치: 데미지 · 회복 버튼 / 특성을 1P와 좌우 대칭 또는 동일하게 배치',
+      '캐릭터 선택 위치: 캐릭터 칸을 화면 중앙 또는 가운데 선 위쪽에 배치 (펼친 폴드폰 · 태블릿)',
       '아래 로그 비율 · 고정: 아래 로그 크기 조절 (펼친 폴드폰 · 태블릿)',
       '전적 기록 수 제한: 넘치면 오래된 기록 줄부터 삭제 (승패 · 승률은 유지)',
       '일러스트: 캐릭터마다 반신 · 두상 고르기',
@@ -3619,7 +3700,9 @@
           ${presets('shieldbtns', SHIELD_MODES.map((m) => [m, SHIELD_LABEL[m]]), state.shieldBtns)}</section>
         <section class="setsec"><div class="setrow"><div><b>2P 배치</b></div></div>
           ${SAME2.map(([k, t]) => `<div class="setrow two"><span>${t}</span>${presets('same2', [[0, '대칭'], [1, '동일']], Number(state.same2[k]), ` data-k="${k}"`, `2P ${t} 배치`)}</div>`).join('')}</section>
-        ${splitMode() === 'sq' ? `<section class="setsec"><div class="setrow"><div><b>아래 로그 비율</b></div></div>
+        ${splitMode() === 'sq' ? `<section class="setsec"><div class="setrow"><div><b>캐릭터 선택 위치</b></div></div>
+          ${presets('picktop', [[0, '중앙'], [1, '위쪽']], Number(state.pickTop))}</section>
+        <section class="setsec"><div class="setrow"><div><b>아래 로그 비율</b></div></div>
           ${presets('dock', DOCK_SIZES.map((t, k) => [k, t]), state.dockSize || 0)}
           <div class="setrow follow"><div><b>로그 비율 고정</b></div>
           <button class="switch chamfer${state.dockLock ? ' on' : ''}" data-a="docklock" aria-pressed="${!!state.dockLock}">${state.dockLock ? 'ON' : 'OFF'}</button></div></section>` : ''}
@@ -3644,6 +3727,7 @@
           <div><dt>빌드 날짜</dt><dd class="num">${esc(APP.build)}</dd></div>
           <div><dt>만든 이</dt><dd>${esc(APP.author)}</dd></div>
         </dl>
+        <button class="feedback notes chamfer" data-a="notes">업데이트 노트</button>
         <a class="feedback chamfer" href="${FEEDBACK_URL}" target="_blank" rel="noopener">버그 제보 · 건의 사항</a>
         <p class="note">루멘콘덴서는 야오니코믹이 개발하고 대원미디어가 유통하는 카드게임이에요. 이 앱은 플레이를 돕기 위해 만든 비공식 도구예요.</p>
         <p class="note">캐릭터 일러스트의 저작권은 야오니코믹에 있으며, 허락을 받아 사용했어요. 무단 복제 · 배포를 금지해요.</p>
@@ -3690,10 +3774,23 @@
     .filter(([k, v]) => keyRe.test(k) && Array.isArray(v) && v.length === 2 && v.every((x) => Number.isInteger(x) && x >= 0) && v[0] + v[1] > 0));
   const okBase = (b) => ({ pairs: okMap(b && b.pairs, /^[^|]+\|[^|]+$/), days: okMap(b && b.days, /^\d{4}-\d\d-\d\d\|[^|]+$/) });
   const rec = { list: [], base: emptyBase(), limit: 0 };
-  try {
-    const saved = JSON.parse(localStorage.getItem(REC_KEY) || 'null');
-    if (saved && Array.isArray(saved.list)) Object.assign(rec, { list: saved.list.filter((r) => r && r.id && r.date), base: okBase(saved.base), limit: Number(saved.limit) || 0 });
-  } catch (e) {}
+  function loadRec() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(REC_KEY) || 'null');
+      if (saved && Array.isArray(saved.list)) Object.assign(rec, { list: saved.list.filter((r) => r && r.id && r.date), base: okBase(saved.base), limit: Number(saved.limit) || 0 });
+    } catch (e) {}
+  }
+  loadRec();
+  // 웹을 두 곳(탭 · 설치한 앱)에서 열었을 때: 다른 쪽이 전적을 저장하면 다시 읽음 → 이쪽 저장이 그 기록을 덮어쓰지 않게
+  addEventListener('storage', (e) => {
+    if (e.key === REC_KEY) { loadRec(); recRev++; renderOverlays(); }
+    if (e.key === STORE_KEY) {
+      // 지난 게임 로그도 다른 쪽이 저장한 것으로. 이쪽에서 진행 중인 게임(다른 쪽이 열릴 때 보관한 것 = 첫 줄 시각이 같음)은 뺌
+      const start = (rows) => rows.length && rows[rows.length - 1].t;
+      try { state.logArchive = JSON.parse(e.newValue).logArchive.filter((a) => start(a.entries) !== start(state.log)); } catch (err) { return; }
+      renderOverlays();
+    }
+  });
   const REC_LIMITS = [0, 100, 300, 500, 1000]; // 설정 탭의 기록 수 제한 (0 = 무제한)
   let recRev = 0; // 전적이 바뀔 때마다 +1 → 목록 · 전체 승률을 다시 그릴지 판단
   // 전적이 바뀐 뒤(불러오기 · 정리 · 삭제): 삭제 대기 ✕와 펼친 묶음을 처음으로
@@ -3759,11 +3856,12 @@
     list.forEach((r) => { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); });
     return [...m];
   }
-  // 나 · 상대 채우기: 지금 고른 1P · 2P(게임 중 포함) → 없으면 방금 보관된 게임
+  // 나 · 상대 채우기: 지금 고른 1P · 2P(게임 중 포함) → 없으면 방금 한 게임
   function recentGame() {
     if (state.players.every((p) => p.char != null)) return state.players.map((p) => p.char);
     const a = state.logArchive[state.logArchive.length - 1];
-    return a && a.snap ? a.snap.players.map((p) => p.char) : null;
+    const g = state.log.length ? currentLogGame() : a && archiveLogGame(a); // NEW GAME 직후의 게임은 다음 게임을 시작할 때까지 지금 로그에 있음
+    return g ? g.chars : null;
   }
   // 1P = 나, 2P = 상대
   function recFill(chars) {
@@ -3809,7 +3907,7 @@
           <div class="rside">
             <nav class="rtabs" id="rtabs"></nav>
             <div class="rlist" id="rlist"></div>
-            <div class="rfoot"><button class="lexp" data-a="recimport" aria-label="내보낸 텍스트 파일에서 전적 · 로그 불러오기">TXT IMPORT</button><button class="lexp" data-a="recexport" aria-label="전적을 텍스트 파일로 저장">TXT EXPORT</button><button class="ldel soft" data-hold="recclear" aria-label="CLEAR LOG 1초 누르기: 승패 · 승률은 남기고 기록 줄만 정리"><i class="fill"></i><span>CLEAR LOG</span></button><button class="ldel" data-hold="recdelall" aria-label="ALL DELETE 1초 누르기: 모든 전적 삭제"><i class="fill"></i><span>ALL DELETE</span></button></div>
+            <div class="rfoot"><button class="lexp" data-a="logimport" aria-label="내보낸 텍스트 파일에서 전적 · 로그 불러오기">TXT IMPORT</button><button class="lexp" data-a="recexport" aria-label="전적을 텍스트 파일로 저장">TXT EXPORT</button><button class="ldel soft" data-hold="recclear" aria-label="CLEAR LOG 1초 누르기: 승패 · 승률은 남기고 기록 줄만 정리"><i class="fill"></i><span>CLEAR LOG</span></button><button class="ldel" data-hold="recdelall" aria-label="ALL DELETE 1초 누르기: 모든 전적 삭제"><i class="fill"></i><span>ALL DELETE</span></button></div>
           </div>
         </div>`;
       const d = $('rdate');
@@ -4082,7 +4180,6 @@
       if (!rec.list.length && !baseGames()) { flashToast('내보낼 전적이 없어요'); return; } // CLEAR LOG 뒤 승패만 남아 있어도 내보냄
       saveTextFile('record', recordsToText());
     },
-    recimport() { importText(); },
     recmore() { ui.rec.more += recPage(); }, // 기록 · 날짜별 탭 맨 아래 '더 보기'
     // 설정 탭 '전적 기록 수 제한': 줄여서 기록이 정리되면 확인 창
     reclimit(_, __, d) {
@@ -4097,6 +4194,7 @@
     cfok(_, v) { const c = ui.confirm, b = c && c.btns[Number(v) || 0]; ui.confirm = null; if (b) b[3](); },
     cfno() { ui.confirm = null; },
     help(_, v) { const h = panelHelp(v); if (h) ui.confirm = { title: h[0], help: h[1], btns: [] }; },
+    notes() { ui.confirm = { title: '업데이트 노트', notes: true, btns: [] }; },
   };
 
   // ================= 화면 전환 =================
@@ -4110,6 +4208,7 @@
   const applyView = () => {
     const app = $('app');
     app.dataset.dock = String(state.dockSize || 0);
+    app.dataset.picktop = state.pickTop ? '1' : '0';
     app.dataset.r = String(appRot());
     const split = splitMode(); // 없으면 속성을 지움 → CSS는 .app[data-split] 하나로 두 모드를 함께 고름
     if (split) app.dataset.split = split; else delete app.dataset.split;
@@ -4166,6 +4265,7 @@
   function rematch() {
     if (state.screen !== 'game' || state.players.some((p) => !CHAR_BY_ID[p.char])) return;
     clearTimeout(armTimer);
+    state.lastGame = gameSnap(); // 남은 경기 시간을 지금 값으로 보관
     startGame();
     refresh();
   }
@@ -4277,11 +4377,7 @@
     // 설정의 보호막 버튼 (게임 중이면 데미지 버튼을 다시 만듦)
     shieldbtns(_, __, d) { if (SHIELD_MODES.includes(d.set)) state.shieldBtns = d.set; rebuildGame(); },
     // FP는 1P·2P 한 묶음: 3초 안이면 양쪽 입력이 한 줄 (로그는 결과값 "FP 1P +3 · 2P −2", 되돌리기도 한 번)
-    fp(i, v) {
-      const merged = record('fp', 'FP', FP_MERGE_MS);
-      state.players[i].fp += Number(v);
-      logEntry(merged, 'fp', null, 'FP', bothFp(), 'fpx', [i, Number(v)]);
-    },
+    fp(i, v) { actions.fpset(i, state.players[i].fp + Number(v)); },
     // FP 팝업 (가운데 FP 버튼). 고르면 바로 그 값, 팝업은 ✕로 닫을 때까지 열려 있음
     // FP 팝업: 열 때 양쪽 FP 0 (+ / −와 같은 FP 묶음으로 기록), 입력 중인 숫자(n) · 부호(neg)는 사람마다
     fppop() {
@@ -4541,6 +4637,7 @@
       state.dockSize = d.set != null ? Number(d.set) : ((state.dockSize || 0) + 1) % 3;
       applyView(); fitDirty = true;
     },
+    picktop(_, v, d) { state.pickTop = d.set === '1'; applyView(); },
     docklock() { state.dockLock = !state.dockLock; },
     // 일러스트 고르기: 반신/두상 버튼 → 창, 창의 미리보기 → 그 번호로 정하고 닫힘
     artpop(_, v, d) { ui.artPop = { id: d.id, kind: d.kind }; },
@@ -4606,12 +4703,13 @@
   const bothKo = () => state.screen === 'game' && state.players.every((p) => p.hp <= 0);
 
   // ================= 입력 =================
-  let longTimer = null, longFired = false;
+  let longTimer = null, longPid = null, longFired = false; // longPid = 길게 누르는 손가락 (상대가 다른 버튼을 눌러도 취소되지 않게)
   document.addEventListener('pointerdown', (e) => {
     const el = e.target.closest('[data-long]');
     longFired = false;
-    clearTimeout(longTimer);
     if (!el) return;
+    clearTimeout(longTimer);
+    longPid = e.pointerId;
     longTimer = setTimeout(() => {
       longFired = true;
       const fn = actions[el.dataset.long];
@@ -4619,7 +4717,7 @@
       if (fn) { fn(); refresh(); buzz(30); }
     }, Number(el.dataset.longMs) || 550); // 길게 누르기 시간: data-long-ms (없으면 0.55초)
   });
-  ['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, () => clearTimeout(longTimer)));
+  ['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, (e) => { if (e.pointerId === longPid) clearTimeout(longTimer); }));
   document.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // 로스터(역삼각형 마름모 묶음) 바깥 테두리 안쪽인지: 모든 칸 마름모의 꼭짓점으로 볼록 껍질을 만들어 판정
@@ -4644,13 +4742,14 @@
   // 뷰포트가 세로라 화면이 CSS로 90° 돌아가 있으면 브라우저 기본 스크롤이 손가락 방향과 90° 어긋남
   // (위아래로 끌면 아무것도 안 움직임). 그래서 손가락 이동을 앱 화면 기준으로 바꿔 직접 스크롤하고, 놓으면 관성으로 조금 더 미끄러짐.
   // 가로 고정(APK)·가로 뷰포트에서는 회전 없이 그대로 같은 방식(관성 포함)으로 스크롤 → 어느 쪽이든 똑같이 동작.
-  let dragScrolled = false;
+  let dragScrolled = null; // 방금 끌어서 스크롤한 칸: 끌기 끝에 따라오는 click만 버튼 누름으로 치지 않음
   (() => {
-    const SEL = '.llist, .ltabs, .setbody, .rlist, .lfaces, .lcards, .abody, .afaces'; // 가장 안쪽 영역만 (분석 창: 두상 줄 = 좌우, 나머지 = 위아래)
+    const SEL = '.llist, .ltabs, .setbody, .rlist, .lfaces, .lcards, .abody, .afaces, .vnotes'; // 가장 안쪽 영역만 (분석 창: 두상 줄 = 좌우, 나머지 = 위아래)
     // 화면(손가락) 이동 → 앱 기준 이동. 90°: 앱 x = 화면 y, 앱 y = −화면 x / 270°: 반대 / 180°: 둘 다 반대
     const toApp = (dx, dy) => ({ 90: [dy, -dx], 180: [-dx, -dy], 270: [-dy, dx] }[appRot()] || [dx, dy]);
     let el = null, id = null, px = 0, py = 0, moved = false, vx = 0, vy = 0, lastT = 0, raf = 0;
     document.addEventListener('pointerdown', (e) => {
+      dragScrolled = null; // 새로 누른 건 끌기의 click이 아님
       const t = e.target.closest(SEL);
       if (!t) return;
       cancelAnimationFrame(raf);
@@ -4670,8 +4769,8 @@
       const t = el;
       el = null;
       if (!moved) return;
-      dragScrolled = true; // 끌기 끝의 click은 버튼 누름으로 치지 않음
-      setTimeout(() => { dragScrolled = false; }, 350);
+      dragScrolled = t;
+      setTimeout(() => { dragScrolled = null; }, 350);
       let last = performance.now();
       const glide = (now) => {
         const dt = now - last; last = now;
@@ -4686,8 +4785,39 @@
     document.addEventListener('pointercancel', end, true);
   })();
 
+  // 브라우저는 손가락이 둘 이상 닿아 있거나, 목록을 빠르게 튕긴 뒤 1~2초 동안 click을 보내지 않아 누른 데미지가 사라짐
+  // → 두 손가락일 때와 게임 화면 버튼은 손을 뗄 때 직접 보냄 (목록 · 팝업의 한 손가락 탭은 브라우저에 맡김). 브라우저의 탭처럼 10px 넘게 움직였거나 0.5초 넘게 누른 건 탭이 아님
+  const touches = new Map(); // 손가락 번호 → { x, y, t }
+  let multiTouch = false;
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) touches.clear();
+    multiTouch = e.touches.length > 1;
+    [...e.changedTouches].forEach((t) => touches.set(t.identifier, { x: t.clientX, y: t.clientY, t: e.timeStamp }));
+    // 누르는 동안 화면이 다시 그려져 칸이 없어져도 touchend는 그 칸으로 옴 → document가 아니라 누른 칸에서 받음
+    e.target.addEventListener('touchend', tapEnd, { passive: false });
+  }, { passive: true });
+  function tapEnd(e) {
+    if (!multiTouch && !e.target.closest('#game [data-a]')) return;
+    [...e.changedTouches].forEach((t) => {
+      const d = touches.get(t.identifier);
+      touches.delete(t.identifier); // 바깥 칸에도 붙어 있으면 두 번 불림
+      const tap = d && e.timeStamp - d.t < 500 && Math.hypot(t.clientX - d.x, t.clientY - d.y) <= 10;
+      if (e.cancelable && (tap || multiTouch)) e.preventDefault(); // 브라우저도 click을 보내 두 번 눌리지 않게
+      if (!tap) return;
+      let el = t.target;
+      if (!el.isConnected) {
+        // 없어진 칸이면 그 자리에 다시 그려진 같은 버튼으로 (다른 버튼이면 누르지 않음)
+        const old = el.closest('[data-a]'), now = document.elementFromPoint(t.clientX, t.clientY);
+        el = now && now.closest('[data-a]');
+        if (!old || !el || old.dataset.a !== el.dataset.a || old.dataset.v !== el.dataset.v) return;
+      }
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: t.clientX, clientY: t.clientY }));
+    });
+  }
+
   document.addEventListener('click', (e) => {
-    if (dragScrolled) { dragScrolled = false; return; }
+    // 끌던 칸(또는 그 바깥 틀)의 click만 무시 → 상대가 동시에 누른 다른 버튼은 그대로 받음
+    if (dragScrolled && (dragScrolled.contains(e.target) || e.target.contains(dragScrolled))) { dragScrolled = null; return; }
     if (holdFired) { holdFired = false; if (e.target.closest('[data-hold]')) return; }
     const btn = e.target.closest('[data-a]');
     if (!btn || btn.disabled) return;

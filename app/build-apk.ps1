@@ -9,7 +9,7 @@
 #
 # Needs: Node, JDK 21, Android SDK (paths below), npm install once in app/,
 #        android/keystore.properties + release.keystore for release signing (not in git).
-# Remember to bump APP.version in lumencalc.html and versionName/versionCode in android/app/build.gradle.
+# Remember to add a NOTES row (= APP.version) in lumencalc.html and versionName/versionCode in android/app/build.gradle.
 param([ValidateSet('both', 'github', 'release')][string]$Only = 'both')
 $ErrorActionPreference = 'Stop'
 $tools = 'C:\Users\chris\android-build-tools'
@@ -19,6 +19,9 @@ $env:Path = "$tools\node;$env:JAVA_HOME\bin;$env:Path"
 $app = $PSScriptRoot
 $root = Split-Path $app -Parent
 
+# Click through the main flows in headless Chrome before building (app/selfcheck.mjs)
+node "$app\selfcheck.mjs"
+if ($LASTEXITCODE -ne 0) { throw 'selfcheck failed' }
 # Korean fonts: keep only the characters used in lumencalc.html (assets/fonts/src/*.ttf -> assets/fonts/*.woff2)
 python "$app\make-fonts.py"
 if ($LASTEXITCODE -ne 0) { throw 'make-fonts.py failed (pip install fonttools brotli)' }
@@ -48,6 +51,8 @@ function Build-Apk([bool]$withArt, [string]$dest) {
   # 2. copy into the Android project and build a signed release APK
   Set-Location $app
   npx cap sync android
+  # stop here: android/ still holds the previous build's files, which can include character art
+  if ($LASTEXITCODE -ne 0) { throw 'cap sync failed' }
   Set-Location "$app\android"
   # --no-daemon: a background Gradle daemon keeps the console pipe open and the calling shell never returns
   # release APK: character-art app icon (app/make-icons.py -> src/art/res) overlaid with -PwithArt
